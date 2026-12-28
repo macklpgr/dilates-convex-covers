@@ -1,0 +1,1152 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=27mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,fancyhdr,xcolor,booktabs}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}
+\definecolor{muted}{HTML}{494949}
+\hypersetup{pdftitle={Sums of dilates and the cost of convex covers},
+pdfauthor={Mack Grenfell},
+pdfsubject={Mathematics and writing by GPT-6.3 Astra (Codex), directed by Mack Grenfell. Cover check by Claude Opus},
+linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand\headrulewidth{0pt}
+\fancyhead[L]{\small\itshape\color{muted}Sums of dilates and the cost of convex covers}
+\fancyhead[R]{\small\color{muted}\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\color{muted}\thepage}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex plus -1ex minus -.2ex}
+{1.25ex plus .2ex}{\normalfont\large\bfseries\color{coal}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.6ex plus -1ex minus -.2ex}
+{1ex plus .2ex}{\normalfont\normalsize\bfseries\color{coal}}}
+\makeatother
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\widowpenalty=9000\clubpenalty=9000
+\begin{center}
+{\fontsize{23}{27}\selectfont Sums of dilates and the cost\\of convex covers\par}
+\vspace{4mm}
+Mack Grenfell\\[1mm]
+28 December 2026
+\end{center}
+
+\begin{abstract}\noindent
+Suppose $A$ is a finite nonempty set in an abelian group with
+$|A+A|=K|A|$. For $k$ signed integer coefficients of magnitude at
+most $2^k$, the sum of the corresponding dilates has size at most
+$|A|K^{O((1+B)k)}$ whenever $\log K\le k^B$, $B>0$.
+The proof gives a choice between fewer translates and a smaller
+convex progression while keeping its rank $O(\log(3K))$.
+We exhibit a loss forced by the phase construction, give a
+sufficient entropy condition at one scale for Bukh's question and
+characterize polynomial convex covers by entropy on lattice slices.
+The unrestricted question and polynomial Freiman--Ruzsa over the
+integers remain open.
+\end{abstract}
+
+\section{Bukh's question}
+All logarithms are natural unless a base is shown.
+Let $A$ be a finite nonempty subset of an abelian group $G$, $K=|A+A|/|A|$,
+and $\lambda\cdot A=\{\lambda a:a\in A\}$. Bukh asks whether there is an
+absolute $C$ such that
+\[
+ \left|\lambda_1\cdot A+\cdots+\lambda_k\cdot A\right|\le |A|K^{Ck}
+ \qquad (|\lambda_i|\le 2^k).
+\]
+Each summand uses an independent choice in $A$. We allow all signed
+integers, including zero, and impose no coprimality condition
+\cite[Question 14]{bukh}.
+
+\begin{theorem}\label{thm:dilates}
+For $k\ge1$ and integers $\lambda_i$ with $|\lambda_i|\le 2^b$ for real $b\ge0$, one has
+\[
+ \left|\sum_{i=1}^k\lambda_i\cdot A\right|\le |A| K^E,\qquad
+ E\ll b+k\left(1+\frac{\log\log(3K)}{\log(2k)}\right).
+\]
+The implied constant is absolute and the group is arbitrary.
+\end{theorem}
+
+\begin{corollary}\label{cor:range}
+For every $B>0$, Bukh's bound holds with $C=O(1+B)$ whenever
+$\log K\le k^B$.
+\end{corollary}
+
+For the least admissible exponent divided by $k$ to tend to infinity,
+one would need $k\to\infty$ and
+$\log K$ eventually larger than each fixed power of $k$.
+We do not settle that regime or the polynomial Freiman--Ruzsa
+conjecture over $\Z$.
+
+\subsection*{Why the two covering costs matter}
+For a cover by translates of a convex progression, each summand pays
+for its own choice of translate. The sum pays for the volume of the
+progression only once. Theorem~\ref{thm:cover} exploits this difference
+by varying the price of the entropy deficit while keeping rank
+$O(\log(3K))$.
+
+
+Theorem~\ref{thm:obstruction} explains why the same phase construction
+can be expensive even for sets that are already boxes.
+Proposition~\ref{prop:one-scale} isolates a sufficient entropy estimate
+for a given length. Theorem~\ref{thm:slices} describes what is needed
+if one law must work at every scale.
+
+
+\newpage
+\subsection{Counting from a cover}
+A symmetric convex coset progression is
+$P=H+\phi(Q\cap\Z^r)$, where $H$ is a finite subgroup, $\phi$ is
+additive, and $Q\subset\R^r$ is an origin-symmetric convex body.
+Its rank is $r$. Properness means that the displayed parametrization
+by pairs is injective. In rank zero the body and lattice are both
+$\{0\}$ and the progression is $H$. We may use a full lattice
+in place of $\Z^r$ by choosing a basis.
+
+\begin{lemma}\label{lem:count}
+Suppose $A\subset T+P$, and let $D=\max(1,\sum_i|\lambda_i|)$. Then
+\[
+ \left|\sum_i\lambda_i\cdot A\right|\le |T|^k (2D)^r |P|.
+\]
+The bound uses the image size even if the parametrization has collisions.
+\end{lemma}
+\begin{proof}
+For each choice of translates, convexity and symmetry put the
+contribution in a translate of $H+\phi(DQ\cap\Z^r)$. Group the lattice
+points by residues modulo $2D$. Subtracting a representative from
+each point of the same class and dividing by $2D$ gives a lattice
+point in $Q$. Each class therefore contributes at most $|P|$,
+since scalar multiplication on the image modulo $H$ cannot increase
+its cardinality. There are at most $(2D)^r$ classes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dilates} from Theorem~\ref{thm:cover}]
+Put $d=\log(3K)$ and $u=\log(2d)$. For large $d$ choose
+\[
+ p=\max\left(1,\frac{u}{8\log(2k)}\right).
+\]
+Then $1\le p\le u$ and $\exp(u/(8p))\le 2k$. The covering theorem and
+Lemma~\ref{lem:count} give
+\[
+ \log\frac{|\sum_i\lambda_i\cdot A|}{|A|}
+ \ll d\bigl(b+\log(2k)+kp+p\exp(u/(8p))\bigr).
+\]
+Since $d\ll\log K$ here, substitution gives the result. For bounded $d$
+and $K\ge 3/2$ apply the same argument at a fixed sufficiently large
+upper bound for the doubling. This changes only the absolute constant.
+
+For $K<3/2$, any difference $a-b$ has more than $|A|/2$
+representations as a difference in $A$, by intersecting $a+A$ and
+$b+A$. Any two such differences admit representations with the same
+subtrahend. Thus $A-A$ is closed under subtraction and is a subgroup
+of size less than $2|A|$, by counting representations. Inside its
+coset $A$ has density greater than half, so $A+A$ fills the sum coset.
+Every sum of dilates is contained in one coset, giving the assertion
+even at $K=1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:range}]
+Set $b=k$ and use $\log\log(3K)\le\log(\log3+k^B)\ll (1+B)\log(2k)$.
+\end{proof}
+
+\subsection{Relation to earlier bounds}
+For comparable large $k$ and $b$, Bush and Zhao
+\cite[Theorem 3]{bz} give exponent $7kb/\log(k+b)$. A zero coefficient
+may be changed to one for this upper bound. Schoen and Shkredov
+\cite[Theorem 26]{ss} already give linear dependence in the balanced
+case for each fixed doubling bound. In a group annihilated by fixed
+$m$ one may simply reduce the coefficients modulo $m$ and use
+Bukh's Theorem~3. Its original bound also excludes a counterexample
+with bounded $k$.
+
+Theorem~3 of \cite{sharp} gives a complementary estimate uniform
+in $K$. In that theorem take $j=\max(2,\lceil\log_2 k\rceil)$,
+$x=(\log j)/2$ and $r=k+1$ to include $|\lambda_i|=2^k$.
+The exponent is
+\[
+ 41k+\frac{6kj}{\log j}+(6j+42(k+1))\sqrt j.
+\]
+This is $O(k\log k/\log\log k)$ as $k\to\infty$.
+One may take the smaller bound. For fixed $B$, Corollary~\ref{cor:range}
+removes the growing factor in that estimate when $\log K\le k^B$.
+For very large $K$ the uniform bound can be better. Also,
+when $k\log(2k)=o(b)$, Theorem~2 of \cite{sharp}, with
+$r=\lfloor b\rfloor+1$, gives leading coefficient one on $b$.
+Theorem~\ref{thm:dilates} does not give that coefficient.
+
+\subsection{Relation to polynomial Freiman--Ruzsa}
+In the integer case the subgroup is trivial. The desired convex
+cover has $r=O(\log(2K))$, $|T|\le K^{O(1)}$ and
+$|P|\le K^{O(1)}|A|$. The parameter count used by Manners
+\cite[Conjecture 1.2]{manners} is a priori larger than the image size.
+Proposition~\ref{prop:sr-slab} gives a direct conversion, including in
+the presence of torsion. The distinction between boxes and convex
+bodies is essential \cite{lr}.
+
+Put $d=\log(3K)$ and $u=\log(2d)$. Raghavan \cite[Theorem 1.4]{raghavan} bounds rank, log translate
+count and log size ratio by $O(d\log(2d))$. Theorem~\ref{thm:cover}
+at $p=u$ gives rank $O(d)$ at those two logarithmic costs. At a
+large fixed $p=p(\eta)$ it gives, for every fixed $\eta>0$,
+\[
+ r\ll d,\qquad |T|\le K^{O_\eta(1)},\qquad
+ |P|\le |A|\exp(O_\eta(d^{1+\eta})).
+\]
+No fixed choice of $p$ in our bound gives all three polynomial costs.
+A bound with size ratio $K^{O(k)}$ would suffice for a list of the
+specified length if the other two costs were polynomial with absolute
+constants. Requiring that cover for \emph{every} $k$ would already
+include the polynomial conjecture at $k=1$.
+
+Recent unrefereed work by Vost\v r\'ak \cite{vostrak} includes
+linear-rank bounds over $\Z$ and a weak-PFR step after lifting,
+under a projected-hull hypothesis. We use no result from those
+manuscripts. A prime-index argument there already gives
+single-exponential properization in the integer case. Tao and Vu
+\cite[Theorem 1.17 and Section 5]{tv} use projections to remove
+relations in abelian groups. Our use of the lift keeps the torsion fibres and
+separates the cost of the final volume from the cost of finding a
+dense subset.
+
+\section{A covering tradeoff}\label{sec:cover}
+Here $K$ may be any upper bound, so $|A+A|\le K|A|$.
+Throughout this section replace $G$ by the discrete subgroup
+$\langle A\rangle$ of the original abelian group. All sets,
+subgroups and character kernels below are taken there. Put $d=\log(3K)$ and $u=\log(2d)$. All constants in $\ll$ and $O(\ )$ are absolute unless indicated.
+
+\begin{theorem}\label{thm:cover}
+There is an absolute threshold $d_0$ such that for $d\ge d_0$
+the following holds with absolute constants uniform in $p$, $A$, $K$
+and the group. For any real $1\le p\le u$ there is a finite subgroup $H\le G$, a symmetric convex body $Q\subset\R^r$ centered at zero, a homomorphism $\phi:\Z^r\to G$, and a finite set $T\subset G$ with
+\begin{align*}
+ P&=H+\phi(Q\cap\Z^r), & A&\subset T+P,\\
+ r&\ll d, & \log|T|&\ll dp,\\
+ |P|&=|H|\,|Q\cap\Z^r|, &
+ \log(|P|/|A|)&\ll dp\,\exp(u/(8p)).
+\end{align*}
+\end{theorem}
+
+The parameter $p$ prices the loss of density differently from the enlargement of the progression. Our proof uses the entropy splitting and spectrum argument of Raghavan \cite[Sections 3--4]{raghavan}. We retain constant phase radii, find a set of small doubling inside the phase constraint, then apply weak polynomial Freiman--Ruzsa \cite[Theorem 1.3]{ggmt} to its real lift. The last two steps let the dimension bound stay independent of $p$.
+
+\subsection{Paying for the entropy deficit}
+Write $U_E$ for the uniform law on a finite nonempty set $E$, $hX$ for the Shannon entropy of $X$, $S_n X$ for a sum of $n$ independent copies, and $D(X,Y)=h(X-Y)-(hX+hY)/2$ with independent samples. In particular $2D(X,Y)\ge |hX-hY|$ by conditioning. A repeated argument in $D$ always uses fresh samples. Recall the entropy triangle inequality
+\[
+ h(X-Z)\le h(X-Y)+h(Y-Z)-hY.
+\]
+Indeed $X-Z$ is recovered from the two differences, whose joint entropy conditional on $X,Z$ is $hY$. The same lower bound holds conditional on $X-Z$. Independent addition has diminishing entropy increments by data processing, since $h(X+Y)-hY=I(X;X+Y)$.
+In particular
+\[
+ D(X,X)\le 2D(X,Y),\qquad D(X,-X)\le 3D(X,X).
+\]
+For the second bound use the triangle with intermediate law $X-X'$ (symmetric), and $h(X_1-X_2+X_3)\le hX+2D(X,X)$ by diminishing increments.
+
+Let $a=1/(1000p)$. Minimize over two laws supported on $A$ the functional
+\[
+ D(X,-Y)+a(2\log|A|-hX-hY).
+\]
+Continuity on the product of two probability simplices gives a minimizing pair. Its value is at most $\log K$ by testing the uniform laws. Put $D_0=D(X,-Y)$, $g_n(X)=h(S_n X)-hX$, $G_n=g_n(X)+g_n(Y)$, and $D_n=D(S_n X,-S_n Y)$ for $n\ge1$ (so $D_1=D_0$).
+
+We claim $D_n\le D_0+aG_n$. Transform each of the two independent $n$-tuples, and their sum, to the sum followed by the first $n-1$ entries. This invertible additive change preserves joint entropies. Use the chain rule. For each trailing entry the entropy of the sum given the previous sums is at least its entropy given the two previous lists. Given those lists the current entries are independent and supported on $A$. If their conditional laws are $U,V$, minimality gives
+\[
+ D(U,-V)\ge D_0+a(hU+hV-hX-hY).
+\]
+Averaged and summed over the trailing entries, the parenthesized terms total $-G_n$. Hence $nD_0\ge D_n+(n-1)D_0-aG_n$, as claimed.
+It follows that
+\[
+ G_{2n}\le G_n+12D_n,\qquad
+ aG_{2^j}\le D_0((1+12a)^j-1).
+\]
+For $N=\lceil d^6\rceil$ monotonicity and $12\cdot6/(1000\log 2)<1/8$ give
+\begin{equation}\label{eq:g}
+ g_N(X)\le G_N\ll dp\,\exp(u/(8p)),\qquad
+ hX\ge\log|A|-O(dp).
+\end{equation}
+
+In particular $g_N(X)\ll d^{9/8}$ uniformly in $p$.
+Indeed $p\exp(u/(8p))$ has its maximum on $[1,u]$ at one of
+the endpoints, where it is $(2d)^{1/8}$ or $u e^{1/8}$.
+
+\subsection{A phase constraint}
+For a character $\gamma$ with values on the unit circle, put $\T=\R/\Z$. Let $\|\gamma(x)\|_{\T}$ be its phase distance from $0$ in turns, and write $\widehat Z(\gamma)=\mathbb E\gamma(Z)$. Take $\ell=\lceil d^2\rceil$, $W=S_\ell X$, and $\epsilon=1/64$. Define
+\[
+ \Gamma=\{\gamma:|\widehat W(\gamma)|^2\ge 1-\epsilon^2\},
+ \qquad B_t=\{x:\|\gamma(x)\|_{\T}\le t\text{ for all }\gamma\in\Gamma\}.
+\]
+Diminishing increments and \eqref{eq:g} give $h(W+X)-hW\le g_{\ell+1}(X)/\ell=o(1)$ uniformly in $p$. This is the $X$-average of the relative entropy of $W+x$ against $W+X$. Take $S\subset A$ where this relative entropy is at most $1/8$. For large $d$ the $X$-mass of $S$ is at least $9/10$.
+
+Then $S-S\subset B_\epsilon$. Indeed Pinsker's inequality gives overlap at least $1/2$ between the laws of $W+x$ and $W+y$ for $x,y\in S$. For $\gamma\in\Gamma$ put $z=\widehat W(\gamma)/|\widehat W(\gamma)|$, so that $\mathbb E|\gamma(W)-z|^2\le2\epsilon^2$. Integrate
+\[
+ |\gamma(x)-\gamma(y)|^2\le 2|\gamma(v)-z\gamma(x)|^2+
+ 2|\gamma(v)-z\gamma(y)|^2
+\]
+over the common part of the two laws. The chord length is at most $4\epsilon$ and at least four times the phase distance.
+
+We also have
+\begin{equation}\label{eq:bohr}
+ |B_{1/8}|\le 4K|A|\exp(g_N(X)).
+\end{equation}
+Use Haar probability on the compact dual and denote uniform laws by $U$. Parseval and the collision entropy bound give
+\[
+ \int|\widehat X|^{2N}|\widehat{U_A}|^2
+ \ge e^{-h(S_N X+U_A)}
+ \ge (K|A|)^{-1}\exp(-g_N(X)).
+\]
+The last step uses $h(X+U_A)\le\log(K|A|)$ and diminishing increments. The part off $\Gamma$ is at most $\exp(-N\epsilon^2/\ell)/|A|$, less than half the displayed lower bound for large $d$, by \eqref{eq:g}. For every finite nonempty $E\subset B_{1/8}$ one has $|\widehat{U_E}|^2\ge1/2$ on $\Gamma$. Multiplying the integrand by this factor gives an integral at most $1/|E|$ by Parseval, proving \eqref{eq:bohr}.
+
+\subsection{Recovering small doubling}
+We need small doubling on a set of comparable mass even when $p$ is large. Put $h=hX$. We show there is $B\subset S$ with
+\begin{equation}\label{eq:flat}
+ |B|\ge\exp(h-O(d)),\qquad |B+B|\le |B|\exp(O(d)).
+\end{equation}
+For iid $X,X'$ put $s=-\log p_X(X)$, $s'=-\log p_X(X')$, and $t_\pm=-\log p_{X\pm X'}(X\pm X')$, where $p_Z$ denotes the mass function. For either sign $\mathbb E\exp(s-t_\pm)\le1$, by first summing over the support of $X$ at fixed $X'$. The same holds for $s'$. Since $(s-t_\pm)^+\le e^{s-t_\pm}$ and $\mathbb E(t_\pm-s)=O(d)$ by the triangle bounds, we get $\mathbb E|t_\pm-s|=O(d)$ and likewise for $s'$. Thus
+\[
+ \mathbb E|s-h|\le\mathbb E|s-s'|=O(d),\qquad
+ \mathbb E|t_\pm-h|=O(d).
+\]
+Choose a large absolute $C$. The sets $E_\pm$ of values of $X\pm X'$ with probability at least $e^{-h-Cd}$ have size at most $e^{h+Cd}$. By Markov's inequality we may retain $B\subset S$ of $X$-mass at least $1/2$ where $|s-h|\le Cd$ and for each $x\in B$ the events $x+X'\in E_+$ and $x-X'\in E_-$ hold together with probability at least $9/10$. For each $x,x'\in B$ there are at least $\tfrac12 e^{h-Cd}$ common good values $y$ with $|-\log p_X(y)-h|\le Cd$. They give distinct representations $x+x'=(x+y)+(x'-y)$ in $E_++E_-$. Counting these representations and using the mass of $B$ proves \eqref{eq:flat}.
+
+\subsection{Reducing dimension on the lift}
+Let $H=\bigcap_{\gamma\in\Gamma}\ker\gamma$, finite by \eqref{eq:bohr}. Fix $b_0\in B$. To $b\in B$ assign the vector $w(b)$ of principal phases of $b-b_0$ in $[-\epsilon,\epsilon]^\Gamma$. Each fibre is the intersection of $B$ with one coset of $H$. Let $F=w(B)$ and let $M$ be the largest fibre size. Sums of two phase vectors have no ambiguity modulo one since $4\epsilon<1$. Adding the largest fibre to one representative per phase vector gives $M|F|\le |B+B|$. Retain the set $F_0$ of vectors with fibre size at least $|B|/(2|F|)$. It has size at least $|B|/(2M)$. Each element of $F_0+F_0$ accounts for at least $|B|/(2|F|)$ distinct sums in $B+B$, by fixing one summand and varying the other in its fibre. Hence
+\[
+ |F_0+F_0|\le 2|F|\,|B+B|/|B|\le 4(|B+B|/|B|)^2 |F_0|.
+\]
+For a finite nonempty $E\subset\Z^n$ of doubling $L$, weak PFR
+gives a subset of size at least $L^{-O(1)}|E|$ with affine dimension
+$O(\log L)$. Dimension here means the real dimension of the span
+of the subset's differences, as in \cite{gmt}.
+Apply weak PFR \cite[Theorem 1.3]{ggmt} in the finitely generated free abelian subgroup generated by $F$. It gives $F'\subset F_0$ of size at least $e^{-O(d)}|F_0|$ and affine dimension $O(d)$ in free coordinates. The real linear map back to the vectors cannot increase affine dimension. The corresponding subset of $B$, namely $B'=w^{-1}(F')$, has size at least $e^{-O(d)}|B|$ by the lower bound on each retained fibre and $M|F|\le |B|e^{O(d)}$.
+
+Let $\Lambda=\langle F'-F'\rangle_{\Z}$ in its real span $V$ of dimension $r=O(d)$. Reducing phases modulo one defines a homomorphism $\Lambda\to G/H$, because all generators are phases of group elements and equality of phases identifies their cosets. Vectors of sup norm at most $1/8$ in $\Lambda$ map injectively to cosets represented in $B_{1/8}$, a finite set. Thus zero is isolated and $\Lambda$ is a full lattice in $V$. Choose a lattice basis and lift the images of its members to $G$, giving $\phi:\Z^r\to G$. In these coordinates the ball of radius $2\epsilon$ for the sup norm on $V$ is a symmetric convex body $Q$. Its lattice points, together with $H$, give a proper progression $P$ containing $B'-B'$ and contained in $B_{1/8}$.
+
+Finally choose $T\subset A$ maximal with disjoint translates $t+B'$. Then $A\subset T+B'-B'$ and $|T|\le K|A|/|B'|\le\exp(O(dp))$. Equations \eqref{eq:g} and \eqref{eq:bohr} give the size bound, proving Theorem~\ref{thm:cover}.\hfill$\square$
+
+\section{Properness from one linear constraint}\label{sec:sr-slab}
+
+The following conversion distinguishes the cardinality of a progression from the number of parameter points. It keeps the subgroup, homomorphism and lattice unchanged, including in groups with torsion.
+
+\begin{proposition}\label{prop:sr-slab}
+Let $\Lambda$ be a full lattice in $\R^r$, $r\ge1$, let $B$ be an origin-symmetric convex body, let $\phi:\Lambda\to G$ be a homomorphism and let $H\le G$ be finite. Write $P=H+\phi(\Lambda\cap B)$. For every integer $m\ge1$ there is a real linear functional $f$ such that, with
+\[
+ Q=B\cap\{|f|\le1\},\qquad P'=H+\phi(\Lambda\cap Q),
+\]
+the map $(h,x)\mapsto h+\phi(x)$ is injective on $H\times(\Lambda\cap mQ)$, and $P$ is covered by at most $2r^2(144m)^r$ translates of $P'$. In particular,
+$|H|\,|\Lambda\cap Q|=|P'|\le |P|$.
+\end{proposition}
+
+\begin{proof}
+Put $\mathcal K=\{x\in\Lambda:\phi(x)\in H\}$, $n=|\Lambda\cap B|$ and $q=|\mathcal K\cap 2mB|$. For positive integers $a$ we have
+\[
+ |\Lambda\cap aB|\le (2a)^r n.
+\]
+Indeed, in each residue class modulo $2a\Lambda$, subtract one representative and divide the differences by $2a$. Choosing one representative in $\Lambda\cap B$ per coset of $H$ in $P$ and adding $\mathcal K\cap 2mB$ gives disjoint translates in $(2m+1)B$. Therefore
+\begin{equation}\label{eq:sr-slab-count}
+ q |P|/|H|\le (4m+2)^r n.
+\end{equation}
+
+Choose coordinates from a maximum absolute determinant $r$-tuple in $B$. The body contains the unit $\ell^1$ ball and lies in $[-1,1]^r$. Write $\|x\|_B$ for its gauge. On each line through a nonzero point of $\mathcal K\cap 2mB$ choose one shortest nonzero kernel vector $v$. The multiples of $v$ on this line account for $2\lfloor 2m/\|v\|_B\rfloor\ge 2m/\|v\|_B$ nonzero points. Thus
+\[
+ \sum_v 1/\|v\|_B\le(q-1)/(2m).
+\]
+For independent coefficients uniform on $[-1,1]$ let $\alpha$ denote the resulting linear functional. For fixed $v$, conditioning on all coefficients except one at a largest coordinate gives
+\[
+ \Pr(|\alpha(v)|\le t)\le t/\|v\|_\infty\le rt/\|v\|_B.
+\]
+With $t=m/(rq)$ the sum of these probabilities is less than one. Fix an $\alpha$ avoiding all the events. Every nonzero element of $\mathcal K\cap 2mB$ is an integer multiple of one of the chosen vectors. Taking $f=2rq\alpha$ therefore gives $\mathcal K\cap 2mQ=\{0\}$, as needed.
+
+There are at least $8^{-r}n$ points of $\Lambda$ in $B/4$ by the residue argument. Their $\alpha$-values belong to $[-r/4,r/4]$. Partition this interval into $2r^2q$ equal pieces and subtract one point from all points in a most populated piece. The differences lie in $\Lambda\cap(Q/2)$. By injectivity and \eqref{eq:sr-slab-count},
+\[
+ |E|\ \ge\ \frac{|H|n}{8^r\,2r^2 q}
+ \ \ge\ \frac{|P|}{2r^2(8(4m+2))^r},
+ \qquad E=H+\phi(\Lambda\cap(Q/2)).
+\]
+Also $|P+E|\le3^r|P|$. Indeed, group the lattice points of $(3/2)B$ by residues modulo $3\Lambda$. The image of each class, after adding $H$, lies in a translate of $3\phi(\Lambda\cap B)+H$, where $3$ denotes scalar multiplication. Modulo $H$ this has at most $|P|/|H|$ elements. A maximal disjoint family of translates of $E$ with centers in $P$ covers $P$ on replacing $E$ by $E-E\subset P'$. The ratio $|P+E|/|E|$ gives the claim.
+\end{proof}
+
+For fixed $m$ the logarithm of the extra translate count is $O_m(r)$. Thus in the polynomial covering conjecture, bounding the image size permits the same order of bound on the number of lattice parameters, counted with the subgroup factor.
+
+\section{A volume obstruction for the phase construction}\label{sec:obstruction}
+
+Raghavan \cite[Section 5]{raghavan} identifies a loss for Gaussian
+examples when extracting almost-periods in total variation.
+We examine the phase step in \cite[Sections 3--4]{raghavan}.
+Even with a free choice of high-entropy input and convolution length,
+a loss of order $d\log d$ in log size can persist after cutting the
+progression down to the convex hull of the retained differences in
+their own phase lattice.
+
+For an integer law $X$ of finite support, an integer $\ell\ge1$ and
+$0<\epsilon\le 1/64$, put
+\[
+ \begin{aligned}
+ \alpha&=\sqrt{\ell}/\epsilon, &
+ \Gamma&=\{t\in\T:|\mathbb E e^{2\pi i t X}|^{2\ell}\ge 1-\epsilon^2\},
+ \\
+ && B_\rho&=\{x\in\Z:\|tx\|_\T\le\rho\ \text{for all }t\in\Gamma\}.
+ \end{aligned}
+\]
+For finite nonempty $S\subset\Z$ with $S-S\subset B_\epsilon$,
+write $w_0(x)$ for the principal phases $(tx)_{t\in\Gamma}$ of
+$x\in S-S$, and define
+\[
+ F_S=\operatorname{conv}w_0(S-S),\quad
+ \Lambda_S=\langle w_0(S-S)\rangle_{\Z},\quad
+ R_S=\phi(F_S\cap\Lambda_S).
+\]
+Here $\phi(a)$ is the unique integer satisfying
+$a_t\equiv t\phi(a)\pmod1$ for all $t\in\Gamma$.
+Existence holds on generators and by addition, and uniqueness follows
+since $\Gamma$ contains a neighborhood of zero. This is a homomorphism.
+Also $\Lambda_S$ is discrete in its finite-dimensional span.
+Choose $t_*>0$ sufficiently small in $\Gamma$ that $|t_*x|<1/2$
+for all $x\in S-S$. Then $a_{t_*}=t_*\phi(a)$ on all of $\Lambda_S$.
+If $\|a\|_\infty<\min(t_*,1)$, then $\phi(a)=0$, so every coordinate
+is an integer of magnitude less than one. Thus $a=0$.
+In particular $R_S$ is a proper convex progression in $B_\epsilon$
+because $F_S\subset[-\epsilon,\epsilon]^\Gamma$.
+
+\begin{theorem}\label{thm:obstruction}
+There is an absolute $c>0$ with the following property.
+For every $C>0$ there are finite integer sets $A$ with arbitrarily large
+$K=|A+A|/|A|$ and arbitrarily large $\log|A|$ relative to
+$d=\log(3K)$ such that, simultaneously for every $X$ supported on $A$
+with $hX\ge\log|A|-Cd$, every $\ell,\epsilon$ as above and every
+$S\subset A$ with $|S|\ge e^{-Cd}|A|$,
+\[
+ S-S\subset B_\epsilon\qquad\Longrightarrow\qquad
+ |R_S|\ge |A|\exp(c d\log d).
+\]
+No lower bound on the $X$-mass of $S$ is needed.
+\end{theorem}
+
+The examples admit injective box parametrizations. The obstruction concerns their
+representation by the specified phase vectors. In particular the
+radius-$2\epsilon$ progression in Section~\ref{sec:cover}, with
+$S$ equal to the final retained subset, contains $R_S$.
+
+\subsection{Two blocks of digits}
+
+Write $[a]=\{0,\ldots,a-1\}$. Take an integer $m$ sufficiently large
+in terms of $C$, and set
+\[
+ s=m^6,\quad q=m^2,\quad Q=qs^3+1,\qquad
+ U(u)=\sum_{j=0}^{s-1}u_jQ^j,\qquad
+ Y=\biggl\{\sum_{j=0}^{s-1}y_jq^j:y\in[m]^s\biggr\}.
+\]
+For any integer $D_*\ge1$ use
+\[
+ A=\{U(u)+Q^s(y+q^s v):u\in[m]^s,\ y\in Y,\ v\in[D_*]\}.
+\]
+No carry occurs in the first two blocks on adding two elements. Thus
+$|A|=m^{2s}D_*$ and $K=(2-1/m)^{2s}(2-1/D_*)$, with $d\asymp s$
+uniformly in $D_*$. Assume the hypotheses of Theorem~\ref{thm:obstruction}
+and $S-S\subset B_\epsilon$.
+
+\subsection{Excluding short convolution scales}
+
+Assume $\alpha<q$. Let $u$ denote the low digits of $X$, and put
+$R=\operatorname{Cov}(u)+m^2 I_s$. Then $R\ge m^2 I_s$,
+$\operatorname{tr}R\le 2sm^2$ and $\sqrt{\det R}\le(\sqrt2 m)^s$.
+For every $t\in\R^s$ with $\|R^{1/2}t\|_2\le1/(20\alpha)$,
+take the scalar frequency
+\[
+ \theta=\sum_{j=0}^{s-1} Q^{-j-1}\lfloor Q\{t_j\}\rfloor,
+\]
+where braces denote fractional part. Thus $Q^s\theta\in\Z$ and
+$Q^j\theta\equiv t_j+e_j\pmod1$ with $|e_j|\le1/Q$.
+The standard deviation of $(t+e)\cdot u$ is at most
+$1/(20\alpha)+sm/Q\le1/(10\alpha)$. For any real random variable
+$Z$ with an independent copy $Z'$,
+\[
+ 1-|\mathbb E e^{2\pi i Z}|^{2\ell}
+ \le \ell\,\mathbb E[1-\cos(2\pi(Z-Z'))]
+ \le 4\pi^2\ell\,\operatorname{Var} Z.
+\]
+Since the high digits are invisible to $\theta$, we have $\theta\in\Gamma$.
+
+For every low digit difference $z$ of elements of $S$,
+$\|t\cdot z\|_\T\le\epsilon+sm/Q\le2\epsilon$ throughout the ellipsoid,
+as $\epsilon\ge1/\alpha>1/q$. By connectedness the real absolute
+value satisfies the same inequality. Duality gives
+$\|R^{-1/2}z\|_2\le40\sqrt\ell$.
+Disjoint half-open unit cubes centered at these $z$ lie in the
+ellipsoid of the same norm of radius $40\sqrt\ell+\sqrt s/(2m)$.
+The Euclidean unit ball has volume at most $(2\pi e/s)^{s/2}$,
+by integration of a Gaussian. Thus the number of distinct $z$ is at most
+\[
+ \left[C_0m\left(\sqrt{\ell/s}+1/m\right)\right]^s
+ \le(2C_0)^s
+\]
+for an absolute $C_0$, since $\sqrt\ell\le\alpha<q=m^2$.
+Fixing one element of $S$ now gives $|S|/|A|\le(2C_0/m)^s$,
+contrary to the density hypothesis.
+
+\subsection{A common low-dimensional lift}
+
+Henceforth $\alpha\ge q$. Fix $s_0\in S$, and for $x\in S$ put
+$w(x)=w_0(x-s_0)$. The map is injective.
+As $4\epsilon<1$, equal pair sums give equal vector sums, and
+$w(x)-w(y)=w_0(x-y)$ for $x,y\in S$. In particular
+$|w(S)+w(S)|/|w(S)|\le e^{O_C(s)}$.
+Apply weak polynomial Freiman--Ruzsa \cite[Theorem 1.3]{ggmt} in
+free coordinates of the finitely generated torsion-free group
+generated by $w(S)$. This gives $S'\subset S$ with
+$|S'|\ge e^{-O_C(s)}|A|$ and
+\[
+ V=\operatorname{span}_{\R}(w(S')-w(S')),\qquad
+ r=\dim V=O_C(s),
+\]
+since a linear map back to the phase vectors cannot increase dimension.
+Fix $r$ coordinates of $\Gamma$ whose restrictions separate points
+of $V$, and put $\Lambda=\Lambda_{S'}$.
+
+A maximal disjoint family of translates $a_i+S'$ with $a_i\in A$
+gives a cover of $A$ by $a_i+S'-S'$, with
+$N\le K|A|/|S'|=e^{O_C(s)}$ translates.
+For each value of $X$ choose deterministically an index $i$ and
+the corresponding phase difference $W$, so that
+\[
+ X=a_i+\phi(W),\qquad W\in F_{S'}\cap\Lambda,\qquad
+ \|W\|_\infty\le\epsilon.
+\]
+Take the label $J=(i,u,v)$, using the low digits and the final interval
+digit of $X$. Since $W,J$ determine $X$,
+\begin{equation}\label{eq:Wlower}
+ h(W\mid J)\ge hX-\log(Nm^s D_*)\ge\log|Y|-O_C(s).
+\end{equation}
+
+\subsection{Residues of the lift}
+
+Take an independent copy $X',W',J'$ and put $Z=X+qX'$.
+At fixed labels only $y+qy'$ varies. This has at most
+$m^2(2m-1)^{s-1}$ possible values by shifting the digits one place.
+Thus $h(Z\mid J,J')\le\log|Y|+O(s)$.
+We claim
+\begin{equation}\label{eq:carry}
+ h(W+qW'\mid Z,J,J')\le O_C(s).
+\end{equation}
+For a separating coordinate $t\in\Gamma$ let
+$\mu=\mathbb E e^{2\pi i t X}$, and let $\beta_i\in[-1/2,1/2]$
+be the phase of $\mu e^{-2\pi i t a_i}$ in turns.
+As $|W_t|\le\epsilon$, the real distance $|W_t-\beta_i|$
+is at most twice its distance modulo one. The chord bound gives
+\[
+ \mathbb E|W_t-\beta_i|^2
+ \le \tfrac14\mathbb E|e^{2\pi i t X}-\mu/|\mu||^2
+ =\tfrac12(1-|\mu|)\ll\epsilon^2/\ell.
+\]
+Here $-2\ell\log|\mu|\le-\log(1-\epsilon^2)\le 2\epsilon^2$.
+The residual $E_t=W_t+qW'_t-\beta_i-q\beta_{i'}$ has
+$\mathbb E E_t^2\ll(1+q^2)/\alpha^2\ll1$.
+Its residue modulo one is determined by $Z,J,J'$.
+Consequently $h(W_t+qW'_t\mid Z,J,J')\le h(\lfloor E_t\rfloor)\ll1$,
+by comparing the latter integer law to the law proportional to
+$e^{-|n|}$. Summing over the separating coordinates proves
+\eqref{eq:carry}. The second moments here are unconditional.
+
+Write $\bar W=W\bmod q\Lambda$. The sum $W+qW'$ determines $\bar W$,
+and conditioning further on $W$ leaves the entropy of $qW'$ given
+$J'$, since the copies are independent. Multiplication by $q$ is
+injective on $\Lambda$. Hence
+\[
+ \begin{aligned}
+ h(\bar W\mid J)+h(W\mid J)
+ &\le h(W+qW'\mid J,J')\\
+ &\le h(Z\mid J,J')+h(W+qW'\mid Z,J,J')\\
+ &\le\log|Y|+O_C(s).
+ \end{aligned}
+\]
+Together with \eqref{eq:Wlower} this implies $h(\bar W\mid J)\ll_C s$
+and $h(W\mid J,\bar W)\ge\log|Y|-O_C(s)$.
+There is therefore a fibre of $(J,\bar W)$ on which $y$ ranges over
+a subset $T\subset Y$ of size at least $|Y|e^{-O_C(s)}$.
+On this fibre $W$ and $y$ determine each other.
+
+\subsection{Counting the forced lattice points}
+
+Fix $y_0\in T$. For $y,y'\in T$ the vector
+\[
+ a(y,y')=\frac{W(y)+mW(y')-(m+1)W(y_0)}{q}
+\]
+belongs to $\Lambda$ by the common residue. Here the lattice is generated by the
+differences from $S'$, hence is contained in $\Lambda_S$. By symmetry and convexity
+it lies in $(2(m+1)/q) F_{S'}\subset\tfrac12 F_{S'}$ for large $m$.
+Moreover
+\[
+ q\phi(a(y,y'))=Q^s(y+m y'-(m+1)y_0).
+\]
+This takes $|T|^2$ distinct values because two base-$m$ digits combine
+without ambiguity into one base-$q$ digit.
+
+In the norm on $V$ with unit ball $F_{S'}$, that ball is covered by
+$9^r$ translates of the ball of radius $1/4$. Indeed disjoint open
+balls of radius $1/8$ about a maximal $1/4$-separated family pack into
+the ball of radius $9/8$. Applying this after translating $w(S')$ by
+one of its elements, take $S''\subset S'$ with
+$|S''|\ge9^{-r}|S'|$ and
+$w(S'')-w(S'')\subset\tfrac12 F_{S'}$.
+Fix $s_1\in S''$ and choose a representative $x_b\in S''$ for each
+occurring pair $b=(u,v)$. There are at least $|S''|/|Y|$ such pairs.
+Every integer
+\[
+ \phi(a(y,y'))+x_b-s_1
+\]
+belongs to $R_S$, since the second term lifts to $w(x_b)-w(s_1)$.
+
+These integers are distinct across all triples $(y,y',b)$.
+After multiplication by $q$, reduction modulo $Q^s$ determines $u$
+since $\gcd(q,Q)=1$. At fixed $u$, different values of $v$ produce
+representatives separated by at least
+\[
+ Q^s(q^s-\max Y)=Q^s\bigl(q^s-(q^s-1)/(m+1)\bigr).
+\]
+After multiplication by $q$ this exceeds $Q^s(q^s-1)$,
+the full diameter bound for the first term. Thus $v$ too is determined,
+and then so are $y,y'$. We have proved
+\[
+ |R_S|\ge \frac{|S''|}{|Y|}|T|^2
+ \ge |A|\exp(s\log m-O_C(s)).
+\]
+Since $s=m^6$ and $d\asymp s$, this completes the proof of
+Theorem~\ref{thm:obstruction}.\hfill$\square$
+
+\begin{proposition}\label{prop:several}
+For the same examples, the same lower bound holds with simultaneous phase coordinates
+from spectra of $1\le b\le c_C\log d$ different laws on $A$, where $c_C>0$
+is sufficiently small. Each law has entropy at least $\log|A|-Cd$.
+Any nonempty collection of choices of $\ell,\epsilon$ per law is permitted, provided
+$S-S$ satisfies every corresponding Bohr constraint.
+\end{proposition}
+
+\noindent\emph{Proof.}
+Use the union of the spectra to define the phases and $R_S$.
+If any $\alpha<q$ the first part of the argument already applies.
+Otherwise take independent samples $X_1,\ldots,X_b$ of the given
+laws, put $X=X_1$, and add $L=(X_j-X)_{j=1}^b$ to $J$.
+As $|A-A|\le K^2|A|$ and $(X,L)$ determines the samples,
+\[
+ h(X\mid L)\ge b(\log|A|-Cd)-(b-1)\log|A-A|
+ \ge\log|A|-O_C(bs).
+\]
+Thus \eqref{eq:Wlower} holds with error $O_C(bs)$.
+Even for an infinite union we need only the finitely many separating
+coordinates. For each separating coordinate $t$, choose any law $X_j$ and parameters
+that supplied it. Use the phase of
+$(\mathbb E e^{2\pi i t X_j}) e^{-2\pi i t(a_i+L_j)}$
+as comparison angle. This angle is determined by the enlarged label,
+and $X+L_j=X_j$ gives exactly the required unconditional second moment
+bound. The cost in \eqref{eq:carry} is unchanged.
+We obtain $|T|\ge |Y|\exp(-O_C(bs))$ and hence
+$|R_S|\ge |A|\exp(s\log m-O_C(bs))$, as required.\hfill$\square$
+
+
+
+\newpage
+\section{A sufficient condition at one convolution scale}\label{sec:scale}
+
+Here is a direct way to isolate the missing estimate. It uses the
+binary decomposition from the proof of the many-dilate estimate in \cite{sharp}. For a finitely supported law $P$ on $G$, define
+\[
+ L_P=D(P,-U_A),\qquad Z_m=S_{2m}P-S'_{2m}P,\qquad
+ \Delta_m(P)=hZ_{2m}-hZ_m ,
+\]
+where the prime denotes an independent copy. The law $P$ need not
+be supported on $A$.
+
+\begin{proposition}\label{prop:one-scale}
+Let $k\ge1$, let $\lambda_1,\ldots,\lambda_k$ be integers with
+$|\lambda_i|\le2^k$, and put $S=\sum_i\lambda_i\cdot A$.
+For every such $P$ and integer $m\ge k$,
+\[
+ \log\frac{|S|}{|A|}\le k\log K+hZ_m-\log|A|
+                  +3kL_P+7(k+1)\Delta_m(P).
+\]
+In particular, suppose there is an absolute $C>0$ such that for
+every $G,A,k$ one can choose $P$ with
+\begin{equation}\label{eq:need}
+ L_P\le C\log K,\qquad \Delta_k(P)\le C\log K .
+\end{equation}
+Then Question~14 holds with exponent $(1+52C)k$.
+\end{proposition}
+
+\begin{proof}
+Fix one representation $s=\sum_i\lambda_i a_i(s)$ per $s\in S$.
+Take $s$ uniform on $S$ and $U_i$ independent uniform on $A$, also
+independent of $s$. The list of $a_i(s)+U_i$ and the single value
+$\sum_i\lambda_i U_i$ recover $s$ and all $U_i$. Subadditivity gives
+\[
+ \log |S|\le k\log K+h\Big(\sum_i\lambda_i U_i\Big).
+\]
+For any independent background $Y$, and fresh independent $U\sim U_A$,
+$X\sim P$, the pair $(Y-\lambda X,U+X)$ determines $Y+\lambda U$ and
+has conditional entropy $hP$ given $Y,U$. Hence
+\[
+ h(Y+\lambda U)\le h(Y-\lambda X)+h(U+X)-hP
+ \le h(Y-\lambda X)+2L_P .
+\]
+Replace each input and negate the result. It remains to bound the
+entropy of $\sum_i\lambda_i X_i$ with independent $X_i\sim P$.
+
+Put $N=Z_m$ and $\Delta=\Delta_m(P)=h(N+N')-hN$.
+Add independent noise $N$ to the sum, which can only raise entropy.
+Split off its lowest signed binary digits, writing the result
+$N+V+2W$, where $V=\sum_i b_i X_i$, $b_i\in\{-1,0,1\}$, and
+$W$ uses coefficients $(\lambda_i-b_i)/2$ on the same inputs.
+Choose $b_i$ of the appropriate sign by rounding toward zero.
+The pair $(N+V-2N', W+N')$ recovers the noisy sum. Conditional on
+$N,V,W$ it still has entropy $hN$. Thus
+\[
+ h(N+V+2W)\le h(N+V-2N')-hN+h(W+N').
+\]
+Since $m\ge k$, the law of $V$ can be completed to the law of $N$
+by adding independent summands, so $h(N+V)-hN\le\Delta$.
+Also $h(N-2N')-hN\le3\Delta$. Indeed for another independent copy
+$N''$, the pair $(N-N'-N'',N''-N')$ recovers $N-2N'$ and retains
+entropy $hN$ given $N,N'$. Its components have entropies at most
+$hN+2\Delta$ and $hN+\Delta$ by symmetry and diminishing increments.
+Consequently $h(N+V-2N')-hN\le4\Delta$. Repeating at most $k+1$
+times proves the displayed estimate with room in both constants.
+
+Finally $hP\le\log|A|+2L_P$, $D(P,P)\le2L_P$ and
+$D(P,-P)\le6L_P$ by Section~\ref{sec:cover}. Adding the $2k$ positive and
+$2k$ negative copies one at a time gives $hZ_k\le hP+16kL_P$.
+Substitution gives an extra cost at most
+$(2+19k) L_P+7(k+1)\Delta_k(P)$, which proves the stated implication.
+\end{proof}
+
+The obstruction in applying this criterion is quantitative. For the
+law $P=X$ of Section~\ref{sec:cover} one has $L_P\ll p\log K$ by the entropy
+deficit and $h(P+U_A)\le\log|A+A|$. Put $R=S_{2k}X$.
+Then $hZ_k\ge hR$ and $Z_{2k}$ is the sum of two copies of $R$
+and two of $-R$. The triangle bounds in that section give
+\[
+ \Delta_k(P)\le10D_{2k}\le10(\log K)(1+12a)^{\lceil\log_2(2k)\rceil}.
+\]
+Indeed, starting from $R$, the positive copy costs at most $6D_{2k}$
+and each negative copy at most $2D_{2k}$. At fixed $p$ this upper
+bound grows with $k$. Raising $p$ weakens the estimate on $L_P$.
+We have not established \eqref{eq:need}.
+
+\section{A characterization by entropy on lattice slices}\label{sec:smooth}
+
+Manners \cite[Remark 1.6]{manners} suggested a characterization by
+Gaussian correlation. We give an entropy formulation
+in which a law has to work at \emph{all} scales. In the reverse
+direction the essential extra hypothesis controls what is left
+of a sum after projecting it.
+
+Let $d=\log(3K)$. All lattice determinants are covolumes in the span. For a full lattice $\Lambda\subset\R^r$, call
+$W$ rational if spanned by elements of $\Lambda$. Let $\pi_W$
+denote orthogonal projection onto $W^\perp$ and write $w=\dim W$.
+All constants in the next theorem are uniform in the choice of
+$W$ and the number $n$ of independent copies.
+
+\begin{theorem}\label{thm:slices}
+For any family of nonempty finite sets $A$ in abelian groups $G$ with
+$|A+A|\le K|A|$, the following bounds are equivalent, allowing
+changes in absolute constants.
+\begin{enumerate}
+\item Each $A$ is covered by $\exp(O(d))$ translates of one
+symmetric convex coset progression of rank $O(d)$ and image size
+at most $|A|\exp(O(d))$.
+\item For each $A$ there are a finite subgroup $H\le G$, a full
+lattice $\Lambda$ of rank $r=O(d)$, a homomorphism $\phi:\Lambda\to G$,
+and a finitely supported $\Lambda$-valued law $X$ whose support
+differences generate $\Lambda$, with the following properties.
+Put $Y=\phi(X)+U_H$ using an independent uniform element, and
+$s=\log(|A|/|H|)$. Then
+\[
+ D(Y,-U_A)\ll d,\qquad
+ h(S_n X\mid \pi_W S_n X)\le s+\tfrac w2\log n+O(d)
+ \quad(n\ge1,\ W\text{ rational}).
+\]
+\item The same as (2), with $X$ symmetric and in addition
+\[
+ h(S_n X)\ge s+\tfrac r2\log n-O(d) \qquad (n\ge1).
+\]
+\end{enumerate}
+\end{theorem}
+
+In (2) the upper bound alone at $W=\R^r$ sees a volume at large
+$n$. A narrow direction can make that volume misleadingly small.
+The other slices detect the sublattice with the most points at the
+scale of the covariance. In (3) the matching lower bound means
+$h(S_{2n}X)-h(S_n X)\ll d$. Under homomorphisms this increment
+can only decrease, since it is $I(S_n X\,;S_n X+S'_n X)$.
+Independent uniform noise on $H$ does not change the entropy
+increment on $G/H$. Thus $P=Y$ has $\Delta_k(P)\ll d$ for
+\emph{every} $k$ by symmetry. In fact $Z_k$ then has the law of
+$S_{4k}Y$, and the lower and upper bounds at $4k$ and $8k$ give
+the required increment before mapping to $G/H$. This gives \eqref{eq:need} when
+$K\ge3/2$. For smaller doubling use the uniform law on $A-A$,
+as in the proof of Theorem~\ref{thm:dilates}.
+
+\subsection{Counting in the covariance ellipsoid}
+
+We use the following bound from the preprint of Letwin, Reis and Rothvoss
+\cite[Corollary 4.4, equation (4.6)]{lrr}. A lattice $L$ of rank $b$
+is weakly stable if each sublattice has covolume at least one in
+its span. For such a lattice,
+\begin{equation}\label{eq:reverse-mink}
+ \Theta_L(t):=\sum_{v\in L}e^{-\pi t^2\|v\|^2}
+ \le (1-e^{-t^2/(2\mathrm e)})^{-b}\qquad(t>0).
+\end{equation}
+Here $\mathrm e$ is Euler's number. We will use the simple
+consequence that a ball about zero of radius $C\sqrt r$ in a
+weakly stable lattice of rank at most $r$ contains $\exp(O_C(r))$
+points.
+
+For any full lattice $\Lambda$ choose a rational subspace $V$
+minimizing $\delta=\det(\Lambda\cap V)$, allowing $V=0$ with
+determinant one. The minimum exists, since the exterior products of
+bases at each rank belong to a lattice in the corresponding exterior
+power. Write $\Lambda_0=\Lambda\cap V$. The projected lattice
+$\pi_V\Lambda$ is weakly stable. Indeed lifting a sublattice and
+adjoining $\Lambda_0$ multiplies its determinant by $\delta$.
+The dual $\Lambda_0^*$ in $V$ is weakly stable as well. For a
+primitive sublattice $M\subset\Lambda_0^*$ the intersection of
+$\Lambda_0$ with $(\operatorname{span} M)^\perp$ has determinant
+$\delta\det M$, by projecting $\Lambda_0$ to the span of $M$ and
+taking the dual. Nonprimitive sublattices have larger determinant
+than their saturations.
+
+In particular
+\begin{equation}\label{eq:lattice-bounds}
+ \delta^{-1}\le|\Lambda\cap\sqrt r B_2^r|,\qquad
+ |\Lambda\cap C\sqrt r B_2^r|\le e^{O_C(r)}\delta^{-1}\quad(C\ge1).
+\end{equation}
+For the lower bound a translate in $V$ of a cube of side one
+contains at least $1/\delta$ points of $\Lambda_0$ by averaging.
+Subtract one of them. For the upper bound there are $e^{O_C(r)}$
+projections to $V^\perp$. Within each fibre subtract a representative
+and count in the radius-$2C\sqrt r$ ball of $\Lambda_0$ using
+Poisson summation and \eqref{eq:reverse-mink},
+\[
+ \Theta_{\Lambda_0}(1)=\delta^{-1}\Theta_{\Lambda_0^*}(1)
+ \le \delta^{-1}e^{O(r)}.
+\]
+
+\begin{proof}[Proof of (2) implying (1)]
+For $r>0$ make a linear change of coordinates putting
+$\operatorname{Cov}(X)=I_r$. The covariance is nonsingular by
+generation, and the conditioning in (2) depends only on the cosets
+of $W$. Translate by the mean when measuring deviations.
+We first show
+\begin{equation}\label{eq:clt-lower}
+ h(S_nX)\ge \tfrac r2\log n-\log\det\Lambda-O(r)
+\end{equation}
+for sufficiently large $n$, with the threshold allowed to depend on
+$X$. Write $\varphi(t)=\mathbb E e^{2\pi i\langle t,X\rangle}$.
+Only zero on $\R^r/\Lambda^*$ has $|\varphi|=1$ because the
+support differences generate $\Lambda$. Near zero,
+$|\varphi(t)|^2=1-4\pi^2\|t\|^2+o(\|t\|^2)$.
+The collision probability of $S_n X$ is the integral of
+$|\varphi|^{2n}$ on this torus with Haar probability. On a small
+ball about zero use $e^{-n\|t\|^2}$ as a majorant and multiply
+Lebesgue measure by $\det\Lambda$. The contribution off this
+ball decreases exponentially by compactness. Thus the collision probability is at most
+$2\det\Lambda\,(\pi/n)^{r/2}$ for sufficiently large $n$.
+Shannon entropy dominates its negative logarithm, giving \eqref{eq:clt-lower}.
+
+For the space $V$ minimizing the determinant let $b=r-\dim V$.
+Adding independent uniform noise on a bounded fundamental cell
+of $\pi_V\Lambda$ to $\pi_V S_n X$ gives differential entropy
+$h(\pi_V S_n X)+\log\det(\pi_V\Lambda)$ since the cells are disjoint
+up to their boundaries. The covariance is $nI_b$ plus a fixed
+matrix, so Gaussian maximal entropy gives, for large $n$,
+\[
+ h(\pi_V S_n X)\le \tfrac b2\log n-\log\det(\pi_V\Lambda)+O(b).
+\]
+Subtract this from \eqref{eq:clt-lower} and use (2) at $W=V$.
+Since $\det\Lambda=\delta\det(\pi_V\Lambda)$, we get
+$-\log\delta\le s+O(d)$. This also holds in rank zero by (2).
+
+Take the ball of radius $2\sqrt r$ about the mean,
+which has probability at least $3/4$ by the second moment bound (with probability one if $r=0$).
+Subtract one lattice point there. Thus some translate of
+$P=H+\phi(\Lambda\cap4\sqrt r B_2^r)$ carries at least $3/4$ of $Y$.
+By \eqref{eq:lattice-bounds}, $|P|\le |A|e^{O(d)}$.
+
+The average over $a\in A$ of the relative entropy of $a+Y$
+against $U_A+Y$ is $h(U_A+Y)-hY\le 2D(Y,-U_A)$.
+For at least half the $a$ it is $O(d)$. The event that $a+Y$
+lies in the corresponding translate of $P$ has probability
+at least $3/4$. By the binary relative entropy bound the same
+event under $U_A+Y$ has probability at least $e^{-O(d)}$.
+Indeed if the two probabilities are $p,q$, relative entropy is
+at least $p\log(1/q)-\log2$. Summing the event probabilities under
+$U_A+Y$ over good $a$ and fixing a value of this sum variable
+with at least the average number of incidences shows that some translate of $-P$
+meets $A$ in a set $B$ of size at least $|A|e^{-O(d)}$.
+A maximal disjoint family of translates of $B$ centered in $A$
+now covers $A$ by at most $K|A|/|B|$ translates of $B-B$.
+This lies in the progression with doubled radius, still of the
+required size by \eqref{eq:lattice-bounds}.
+\end{proof}
+
+\subsection{A lattice law with controlled growth at every scale}
+
+\begin{lemma}\label{lem:stable-law}
+Let $\Lambda$ be a lattice of rank $r\ge1$ whose dual $L$ is
+weakly stable. There is a finite symmetric law $X$ on $\Lambda$
+whose support differences generate $\Lambda$, satisfying
+\[
+ \mathbb E\|X\|^2\ll r,\qquad
+ |\mathbb E e^{2\pi i\langle t,X\rangle}|
+       \le \exp(-c\,\operatorname{dist}(t,L)^2)
+       \quad (t\in\R^r)
+\]
+for an absolute $c>0$.
+\end{lemma}
+
+\begin{proof}
+Let $V$ be the closed Voronoi cell of zero in $L$, and
+$D=V/4$. We will construct a function supported in $D$ by repeatedly
+convolving with a Gaussian and cutting back to $D$. The small support
+will allow us to compute its autocorrelation on the torus without
+summing several translates.
+
+For a standard Gaussian $G$ in $\R^r$ and $a>0$ we claim
+\begin{equation}\label{eq:cell}
+ \Pr(G\in aV)\ge\Theta_L(a/\sqrt{8\pi})^{-1}.
+\end{equation}
+For $x\in aV$ and $v\in L$, the Voronoi inequality gives
+\[
+ \|x+av\|^2-\|x+av/2\|^2
+ =\langle x,av\rangle+3a^2\|v\|^2/4\ge a^2\|v\|^2/4.
+\]
+Integrate the Gaussian over $aV+av$ using this comparison.
+The mass of $aV+av/2$ is at most that of $aV$ since the mass as a
+function of translation is even and log-concave by the
+Pr\'ekopa--Leindler inequality. Summing over the tiling proves
+\eqref{eq:cell}.
+
+For $n$ a power of two let $T_n f=1_D(g_{1/n}*(1_D f))$, where
+$g_t$ is the Gaussian density with covariance $tI_r$.
+This is a positive self-adjoint contraction on $L^2(\R^r)$ by
+Fourier transformation. Set $f_0=1_Dg_1$. We claim
+\begin{equation}\label{eq:heat}
+ \langle f_0,T_n^{2n} f_0\rangle\ge e^{-O(r)}\|f_0\|_2^2.
+\end{equation}
+Without the constraints at the $2n+1$ sample points the integral
+is $g_4(0)$, while $\|f_0\|_2^2\le g_2(0)$. The ratio of the
+constrained to the unconstrained integral is the probability
+that a Gaussian bridge from zero to zero over time $4$ lies in
+$D$ at times $1+i/n$, $0\le i\le2n$. This follows immediately
+by multiplying the transition densities. Require the stronger
+event of membership throughout the grid of step $1/n$ on $[0,4]$.
+
+Generate this grid by successive bisections. At level $j\ge0$ the
+$2^j$ midpoint deviations from the means of their endpoints are
+independent Gaussians of covariance $2^{-j}I_r$, independent of
+previous levels. This is the conditional law from completing the
+square in the two Gaussian factors. Choose $c_0>0$ with
+$\sum_{j\ge0}c_0 2^{-j/4}\le1/4$. Require every deviation at level
+$j$ to lie in $c_0 2^{-j/4}V$. Convexity then keeps every point
+in $D$. By \eqref{eq:cell} and \eqref{eq:reverse-mink}, the negative
+logarithm of the probability of these requirements is at most
+\[
+ r\sum_{j\ge0}2^j\big[-\log(1-\exp(-c_1 2^{j/2}))\big]=O(r)
+\]
+for an absolute $c_1>0$. This proves \eqref{eq:heat}.
+
+Put $f=T_n^n f_0/\|T_n^n f_0\|_2$. The moments
+$\langle f_0,T_n^i f_0\rangle$ are log-convex in $i$ by
+Cauchy--Schwarz applied to the spectral measure. Thus their ratio
+from $2n$ to $2n+1$ is at least the geometric mean of the previous
+$2n$ ratios. By \eqref{eq:heat},
+\[
+ \langle f,T_n f\rangle\ge e^{-O(r)/n}.
+\]
+Also $f$ is nonnegative, even, and $f(x)e^{\|x\|^2/4}$ is
+log-concave. Indeed convolution of a log-concave factor times
+$g_t$ with $g_{1/n}$ gives a log-concave factor times $g_{t+1/n}$,
+by completing the square and taking a marginal. Restriction to $D$
+preserves this property. Starting with $t=1$ gives $t=2$ after
+$n$ steps.
+
+Periodize $f$ modulo $L$ and take the squared moduli of its Fourier
+coefficients, normalized to sum to one, as probabilities on $\Lambda$.
+Call the resulting variable $X_n$. Its characteristic function is
+the normalized periodic autocorrelation by Parseval. With the Euclidean normalization $\|f\|_2=1$, on $V$ only
+the unshifted integral can contribute, since $D-D=V/2$ lies inside the interior of $V$.
+Log-concavity gives
+\[
+ 0\le\varphi_{X_n}(t)=\int f(x+t/2)f(x-t/2)\,dx
+ \le e^{-\|t\|^2/8}\int f(x)^2\,dx=e^{-\|t\|^2/8}\quad(t\in V).
+\]
+The periodic heat integral dominates the Euclidean one by
+nonnegativity, so
+\[
+ \mathbb E e^{-2\pi^2\|X_n\|^2/n}\ge e^{-O(r)/n}.
+\]
+Using $1-e^{-u}\gg\min(u,1)$ for $u\ge0$ gives $\mathbb E\min(\|X_n\|^2,n)\ll r$. Along a subsequence
+as $n\to\infty$ the laws converge in total variation on the fixed
+lattice, by tightness and diagonal extraction. The limit is symmetric
+with second moment $O(r)$ by Fatou and retains the characteristic
+function bound.
+
+Finally truncate the limit to a sufficiently large centered ball and
+renormalize. Its characteristic function converges in $C^2$ to the
+untruncated one by the finite second moment. Their values at zero
+are one and gradients there are zero, so the error on $V$ is
+$o(1)\|t\|^2$. On this fixed compact cell the ratio
+$(e^{-\|t\|^2/16}-e^{-\|t\|^2/8})/\|t\|^2$ has positive infimum,
+using its limit at zero. Thus the finite law satisfies the claim
+with $c=1/16$. A proper subgroup generated by the differences would
+have a nontrivial annihilating character, contradicting this bound.
+\end{proof}
+
+\subsection{From a progression to the entropy estimates}
+
+\begin{proof}[Proof of (1) implying (3)]
+Apply Proposition~\ref{prop:sr-slab} at $m=1$ to the cover in (1).
+There is now a parametrizing lattice $\Lambda'$ of rank $b=O(d)$
+and a symmetric convex body $B$ with
+$|\Lambda'\cap B|\le\exp(s+O(d))$. In rank zero take the original lattice and body, both $\{0\}$.
+The additional translate cost is $\exp(O(d))$.
+
+By the ellipsoid comparison used by Manners
+\cite[Theorem 1.7 and the proof of Theorem 1.4]{manners}, there
+is a centered ellipsoid $E$ such that each of $B,E$ is covered by
+$e^{O(b)}$ translates of half the other. Here passage to half-size
+costs only $e^{O(b)}$ by packing. In each occupied translate
+subtract one lattice point. This covers $\Lambda'\cap B$ by
+$e^{O(b)}$ translates of $\Lambda'\cap E$ and gives the reverse
+cardinality bound $|\Lambda'\cap E|\le\exp(s+O(d))$.
+Make a linear change of coordinates so that $E=\sqrt b B_2^b$.
+
+Choose the determinant-minimizing subspace $V$ of $\Lambda'$
+as above, and set $\Lambda=\Lambda'\cap V$, $r=\dim V$,
+$\delta=\det\Lambda$. By \eqref{eq:lattice-bounds},
+$-\log\delta\le s+O(d)$. The weak stability of $\pi_V\Lambda'$
+leaves at most $e^{O(b)}$ projections of the points in $E$.
+Subtract a representative in each fibre and restrict $\phi$ to
+$\Lambda$. Thus there are $e^{O(d)}$ shifts $a_i$ with
+\begin{equation}\label{eq:core}
+ A\subset\bigcup_i\left(a_i+H+\phi(\Lambda\cap 2\sqrt b B_2^r)\right).
+\end{equation}
+Use the law $X$ from Lemma~\ref{lem:stable-law}, since
+$L=\Lambda^*$ is weakly stable. In rank zero take the point mass.
+
+For a rational $W$ let $M=\Lambda\cap W$. On each fibre of
+$\pi_W$ the sum of the weights $e^{-\pi\|x\|^2/n}$ over the lattice
+is at most
+\[
+ \Theta_M(1/\sqrt n)
+ = n^{w/2}(\det M)^{-1}\Theta_{M^*}(\sqrt n)
+ \le n^{w/2}\Theta_M(1)
+ \le n^{w/2}\Theta_\Lambda(1)
+ \le n^{w/2}\delta^{-1}e^{O(r)} .
+\]
+Indeed discard the perpendicular component and use Poisson
+summation in $W$ to bound the shifted Gaussian sum by the centered
+one. The last step uses \eqref{eq:reverse-mink} on $L$. No
+stability of $M^*$ is required. Comparison with the normalized
+weights by nonnegativity of relative entropy and averaging give
+\[
+ h(S_nX\mid \pi_W S_n X)
+ \le -\log\delta+\tfrac w2\log n+O(r)+\tfrac{\pi}{n}\mathbb E\|S_nX\|^2
+ \le -\log\delta+\tfrac w2\log n+O(r).
+\]
+This proves the upper bound by independence and symmetry.
+Conversely, Fourier inversion on the Voronoi cell of $L$ gives
+\[
+ \max_x\Pr(S_n X=x)
+ \le\delta\int_{\R^r}e^{-cn\|t\|^2}\,dt
+ =\delta(\pi/(cn))^{r/2}.
+\]
+Hence $h(S_n X)\ge-\log\delta+\tfrac r2\log n-O(r)$.
+
+It remains to compare $-\log\delta$ with $s$ in the other direction
+and to control the entropy distance after applying $\phi$.
+For $U=U_A$ choose a representation $U=a_I+h_U+\phi(z_U)$ in
+\eqref{eq:core} deterministically, so that $h_U\in H$ and
+$\|z_U\|\le2\sqrt b$. Take $Y=\phi(X)+U_H$ independently of $U$.
+Given $U$, the law of $U+Y$ can be simulated from the pair
+$(I,z_U+X)$ using fresh uniform noise on $H$, which absorbs $h_U$.
+By data processing,
+\[
+ h(U+Y)-hY=I(U\,;U+Y)
+ \le hI+h(z_U+X\mid I)-hX\ll d.
+\]
+Indeed $hI\ll d$, and comparison with the same Gaussian weights
+at $n=1$ gives $h(z_U+X\mid I)\le-\log\delta+O(d)$ since
+$\mathbb E\|z_U+X\|^2\ll b$. The lower estimate for $hX$ cancels
+the determinant term.
+
+In particular
+\[
+ \log|A|-O(d)\le hY\le\log|H|+hX
+ \le\log|H|-\log\delta+O(d)\le\log|A|+O(d).
+\]
+This gives both $D(Y,-U_A)\ll d$ and $-\log\delta=s+O(d)$,
+completing (3). The implication from (3) to (2) is immediate.
+\end{proof}
+
+The converse uses only arbitrarily large $n$ for each fixed $W$
+in (2), with the same absolute error bound. Thus this weaker
+asymptotic condition also characterizes the cover. For Question~14
+Proposition~\ref{prop:one-scale} requires just one increment in the
+original group, with no lattice or projection condition.
+
+\section*{Contributions and use of AI}
+Mack Grenfell directed the work. GPT-6.3 Astra (Codex) found the
+arguments, drafted and wrote the paper and prepared the checks.
+Claude Opus independently rederived the proof of Theorem~\ref{thm:cover}
+and ran small tests. That was the only independent AI review outside
+the project. No person has checked the proofs. The paper has not been
+peer reviewed.
+
+Lean checks the entropy growth estimate, the counting and
+balanced-range deductions given a cover, and
+Proposition~\ref{prop:one-scale}. The covering theorem itself,
+the phase obstruction and the lattice-slice equivalence, including
+the heat kernel construction, have only written proofs here.
+The accompanying Python checks test finite instances of counting,
+digit identities and entropy inequalities.
+\par\smallskip\noindent\url{https://github.com/macklpgr/dilates-convex-covers}
+
+\clearpage
+\begin{thebibliography}{99}\raggedright
+\bibitem{bukh} B. Bukh, \emph{Sums of dilates}, \arxiv{0711.1610v3}.
+\bibitem{bz} A. Bush and Y. Zhao, \emph{New upper bound for sums of dilates},
+Electron. J. Combin. \textbf{24} (2017), P3.37. \arxiv{1607.04888v2}.
+\bibitem{ggmt} W. T. Gowers, B. Green, F. Manners and T. Tao,
+\emph{On a conjecture of Marton}, \arxiv{2311.05762v2}.
+\bibitem{lr} S. Lovett and O. Regev, \emph{A counterexample to a strong
+variant of the polynomial Freiman--Ruzsa conjecture}, \arxiv{1612.03332}.
+\bibitem{lrr} B. Letwin, V. Reis and T. Rothvoss,
+\emph{Strongly log-concave measures and lattices}, \arxiv{2610.29238v2}.
+\bibitem{manners} F. Manners,
+\emph{Formulations of the PFR conjecture over $\Z$}, \arxiv{1709.09738}.
+\bibitem{raghavan} R. Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem}, \arxiv{2512.11217v2}.
+\bibitem{ss} T. Schoen and I. D. Shkredov,
+\emph{Additive dimension and a theorem of Sanders}, \arxiv{1404.2044}.
+\bibitem{tv} T. Tao and V. Vu,
+\emph{John-type theorems for generalized arithmetic progressions and
+iterated sumsets}, \arxiv{math/0701005}.
+\bibitem{vostrak} D. Vost\v r\'ak, \emph{The Cost of Entropy},
+vol.~X, ch.~2, Lemma~5.2a and Theorem~5.2(1), and related manuscripts
+02 and 07. \href{https://doi.org/10.5281/zenodo.25714720}{Zenodo deposit}
+and \href{https://github.com/david-vostrak/exact-mathematics-and-physics/tree/main/00-pfr-integers-and-discrete-convex-geometry}{source collection}, consulted 28 December 2026.
+\bibitem{gmt} B. Green, F. Manners and T. Tao,
+\emph{Sumsets and entropy revisited}, \arxiv{2306.13403}.
+\bibitem{sharp} M. Grenfell, \emph{Sharp leading exponents for sums of dilates},
+\href{https://hexagonmath.org/2612.10376}{hexagon:2612.10376}.
+\url{https://github.com/macklpgr/sums-of-dilates}.
+\end{thebibliography}
+\end{document}

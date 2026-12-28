@@ -1,0 +1,4 @@
+Small doubling in cyclic groups: 143 sets, 11583 signed pairs
+Enlarged diamond images including collisions: 3464
+Two-block digit and residue identities: 8 boxes
+Entropy of signed sums: 9639 pairs, plus triangle and mass checks

@@ -1,0 +1,103 @@
+def Bukh.question14 : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (G : Type) [inst : AddCommGroup G] (A : Finset G),
+      A.Nonempty → ∀ (w : List ℤ), Bukh.admissible w → Bukh.atExponent A w (C * ↑w.length)
+def Bukh.integerQuestion : Prop :=
+∃ C, 0 < C ∧ ∀ (A : Finset ℤ), A.Nonempty → ∀ (w : List ℤ), Bukh.admissible w → Bukh.atExponent A w (C * ↑w.length)
+def Bukh.admissible : List ℤ → Prop :=
+fun w => ∀ a ∈ w, a.natAbs ≤ 2 ^ w.length
+def Bukh.doubling : {G : Type} → [AddCommGroup G] → Finset G → ℝ :=
+fun {G} [AddCommGroup G] A => ↑(Finset.image (fun x => x.1 + x.2) (A ×ˢ A)).card / ↑A.card
+def Bukh.atExponent : {G : Type} → [AddCommGroup G] → Finset G → List ℤ → ℝ → Prop :=
+fun {G} [AddCommGroup G] A w E => ↑(Projections.Dilate.Many.sumset w A).card ≤ ↑A.card * Bukh.doubling A ^ E
+Bukh.image_iff {G : Type} [AddCommGroup G] {w : List ℤ} {A : Finset G} {x : G} :
+  x ∈ Projections.Dilate.Many.sumset w A ↔ ∃ y, (∀ (i : Fin w.length), y i ∈ A) ∧ ∑ i, w.get i • y i = x
+def Bukh.Model : {G : Type} → [AddCommGroup G] → Finset G → ℝ → ℝ → Prop :=
+fun {G} [AddCommGroup G] A C E =>
+  ∃ d B φ X,
+    Bukh.Covers A X (B.image φ) ∧
+      ↑X.card ≤ Bukh.doubling A ^ C ∧ 2 ^ d ≤ Bukh.doubling A ^ C ∧ ↑(B.image φ).card ≤ ↑A.card * Bukh.doubling A ^ E
+def Bukh.convexPFR : Prop :=
+∃ C, 0 < C ∧ ∀ (A : Finset ℤ), A.Nonempty → Bukh.Model A C C
+def Bukh.lengthCover : Prop :=
+∃ C, 0 < C ∧ ∀ (A : Finset ℤ), A.Nonempty → ∀ (k : ℕ), 0 < k → Bukh.Model A C (C * ↑k)
+Bukh.count {d : ℕ} {G : Type} [AddCommGroup G] {A X : Finset G} {B : Bukh.Body d} {φ : Bukh.Grid d →+ G}
+  (h : Bukh.Covers A X (B.image φ)) {w : List ℤ} (hw : Bukh.admissible w) (hk : 0 < w.length) :
+  (Projections.Dilate.Many.sumset w A).card ≤ X.card ^ w.length * Bukh.scale w.length ^ d * (B.image φ).card
+Bukh.geometric_bound {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) {C E : ℝ} (h : Bukh.Model A C E)
+  {w : List ℤ} (hw : Bukh.admissible w) (hk : 0 < w.length) : Bukh.atExponent A w (4 * C * ↑w.length + E)
+Bukh.length_linear : Bukh.lengthCover → Bukh.integerQuestion
+Bukh.pfr_linear : Bukh.convexPFR → Bukh.integerQuestion
+'Bukh.image_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.specializes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.geometric_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.length_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.pfr_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Bukh.CosetModel : {G : Type} → [AddCommGroup G] → Finset G → ℝ → ℝ → ℝ → Prop :=
+fun {G} [AddCommGroup G] A R T E =>
+  ∃ d B φ X H U,
+    (∀ (x : G), x ∈ H ↔ x ∈ U) ∧
+      Bukh.Covers A (Bukh.plus X (B.image φ)) H ∧
+        ↑X.card ≤ Bukh.doubling A ^ T ∧
+          2 ^ d ≤ Bukh.doubling A ^ R ∧ ↑(B.image φ).card * ↑H.card ≤ ↑A.card * Bukh.doubling A ^ E
+Bukh.coset_bound {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) {R T E : ℝ} (h : Bukh.CosetModel A R T E)
+  {w : List ℤ} (hw : Bukh.admissible w) (hk : 0 < w.length) : Bukh.atExponent A w ((3 * R + T) * ↑w.length + E)
+Bukh.Entropy.growth_law {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) {a : ℝ} (ha : 0 < a) :
+  ∃ P,
+    P.raw.supp ⊆ A ∧
+      a * (Real.log ↑A.card - P.H) ≤ Real.log (Bukh.doubling A) ∧
+        Projections.Dilate.self P ≤ 2 * Real.log (Bukh.doubling A) ∧
+          (P.cv P).H - P.H ≤ 3 * Real.log (Bukh.doubling A) ∧
+            ∀ (n j : ℕ),
+              0 < n → n ≤ 2 ^ j → a * ((P.rep n).H - P.H) ≤ Real.log (Bukh.doubling A) * (Real.exp (6 * a * ↑j) - 1)
+'Bukh.coset_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Entropy.growth_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Bukh.coverTradeoff : ℝ → Prop :=
+fun C =>
+  ∀ (G : Type) [inst : AddCommGroup G] (A : Finset G),
+    A.Nonempty →
+      ∀ (p : ℝ),
+        1 ≤ p →
+          p ≤ Bukh.upperPrice (Bukh.doubling A) →
+            Bukh.CosetModel A C (C * p) (C * p * Real.exp (Bukh.upperPrice (Bukh.doubling A) / (8 * p)))
+def Bukh.upperPrice : ℝ → ℝ :=
+fun K => max 1 (Real.log (2 * Real.log (3 * K)))
+def Bukh.price : ℝ → ℝ → ℝ :=
+fun K k => max 1 (Bukh.upperPrice K / (8 * Real.log (2 * k)))
+Bukh.balanced_of_cover {G : Type} [AddCommGroup G] {C : ℝ} (hC : 0 < C) (hc : Bukh.coverTradeoff C) {A : Finset G}
+  (ha : A.Nonempty) {w : List ℤ} (hw : Bukh.admissible w) (hk : 0 < w.length) :
+  Bukh.atExponent A w (6 * C * Bukh.price (Bukh.doubling A) ↑w.length * ↑w.length)
+Bukh.fixed_range_of_cover {G : Type} [AddCommGroup G] {C : ℝ} (hC : 0 < C) (hc : Bukh.coverTradeoff C) {B : ℝ}
+  (hB : 0 ≤ B) {A : Finset G} (ha : A.Nonempty) {w : List ℤ} (hw : Bukh.admissible w)
+  (h : Real.log (Bukh.doubling A) ≤ ↑w.length ^ B) : Bukh.atExponent A w (6 * C * (1 + B) * ↑w.length)
+'Bukh.balanced_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.fixed_range_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Projections.Dilate.Gibbs.spread : {G : Type} → [AddCommGroup G] → Finset G → ℝ :=
+fun {G} [AddCommGroup G] A => Real.log ↑(Projections.Dilate.dilates 1 1 A A).card - Real.log ↑A.card
+def Projections.Dilate.noise : {G : Type} →
+  [AddCommGroup G] → Projections.Dilate.Dist G → Projections.Dilate.Dist G → Projections.Dilate.Dist G :=
+fun {G} [AddCommGroup G] P Q => (P.cv Q).cv ((P.cv Q).sc (-1))
+def Projections.Dilate.Z : {G : Type} →
+  [AddCommGroup G] → Projections.Dilate.Dist G → Projections.Dilate.Dist G → ℕ → Projections.Dilate.Dist G :=
+fun {G} [AddCommGroup G] P Q n => (Projections.Dilate.noise P Q).rep n
+def Bukh.delta : {G : Type} → [AddCommGroup G] → Projections.Dilate.Dist G → ℕ → ℝ :=
+fun {G} [AddCommGroup G] P m => (Projections.Dilate.Z P P (2 * m)).H - (Projections.Dilate.Z P P m).H
+def Bukh.regularScale : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (G : Type) [inst : AddCommGroup G] (A : Finset G) (ha : A.Nonempty) (k : ℕ),
+      0 < k →
+        ∃ P,
+          Projections.Dilate.d P (Projections.Dilate.Dist.uniform A ha) ≤ C * Projections.Dilate.Gibbs.spread A ∧
+            Bukh.delta P k ≤ C * Projections.Dilate.Gibbs.spread A
+Bukh.one_scale {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {w : List ℤ} (hw : Bukh.admissible w)
+  (P : Projections.Dilate.Dist G) {m : ℕ} (hm : w.length ≤ m) :
+  Real.log ↑(Projections.Dilate.Many.sumset w A).card - Real.log ↑A.card ≤
+    ↑w.length * Projections.Dilate.Gibbs.spread A + ((Projections.Dilate.Z P P m).H - Real.log ↑A.card) +
+        3 * (↑w.length * Projections.Dilate.d P (Projections.Dilate.Dist.uniform A ha)) +
+      7 * (↑w.length + 1) * Bukh.delta P m
+Bukh.linear_of_scale (h : Bukh.regularScale) : Bukh.question14
+'Bukh.one_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.linear_of_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
