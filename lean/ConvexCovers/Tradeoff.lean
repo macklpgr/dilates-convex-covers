@@ -1,6 +1,6 @@
-import Research.Coset
+import ConvexCovers.Coset
 
-/-! The premise 'coverTradeoff' is explicit. Its paper proof is not formalized. -/
+/-! Counting from the tradeoff. ConvexCovers.Main supplies the premise. -/
 noncomputable section
 namespace Bukh
 open Real

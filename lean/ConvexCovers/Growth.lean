@@ -1,4 +1,4 @@
-import Research.Entropy
+import ConvexCovers.Entropy
 
 noncomputable section
 namespace Bukh.Entropy

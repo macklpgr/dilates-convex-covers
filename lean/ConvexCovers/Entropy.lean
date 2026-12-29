@@ -1,4 +1,4 @@
-import Research.Question
+import ConvexCovers.Question
 
 /-! # Splitting the entropy objective over an arbitrary number of columns
 We use the independent sum convention d(X,Y) = H(X+Y) − (H(X)+H(Y))/2.

@@ -1,4 +1,4 @@
-import Research.Reduction
+import ConvexCovers.Reduction
 
 noncomputable section
 namespace Bukh

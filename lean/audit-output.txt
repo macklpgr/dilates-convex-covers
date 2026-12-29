@@ -101,3 +101,211 @@ Bukh.one_scale {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {w :
 Bukh.linear_of_scale (h : Bukh.regularScale) : Bukh.question14
 'Bukh.one_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Bukh.linear_of_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Bukh.Body (d : ℕ) : Type
+number of parameters: 1
+fields:
+  Bukh.Body.region : Set (Fin d → ℝ)
+  Bukh.Body.convex : Convex ℝ self.region
+  Bukh.Body.zero : 0 ∈ self.region
+  Bukh.Body.symm : ∀ {x : Fin d → ℝ}, x ∈ self.region → -x ∈ self.region
+  Bukh.Body.points : Finset (Bukh.Grid d)
+  Bukh.Body.mem : ∀ (x : Bukh.Grid d), x ∈ self.points ↔ Bukh.realVec x ∈ self.region
+constructor:
+  Bukh.Body.mk {d : ℕ} (region : Set (Fin d → ℝ)) (convex : Convex ℝ region) (zero : 0 ∈ region)
+    (symm : ∀ {x : Fin d → ℝ}, x ∈ region → -x ∈ region) (points : Finset (Bukh.Grid d))
+    (mem : ∀ (x : Bukh.Grid d), x ∈ points ↔ Bukh.realVec x ∈ region) : Bukh.Body d
+def Bukh.Covers : {G : Type} → [AddCommGroup G] → Finset G → Finset G → Finset G → Prop :=
+fun {G} [AddCommGroup G] A X P => ∀ a ∈ A, ∃ c ∈ X, ∃ x ∈ P, a = c + x
+def Bukh.plus : {G : Type} → [AddCommGroup G] → Finset G → Finset G → Finset G :=
+fun {G} [AddCommGroup G] X P => Finset.image (fun z => z.1 + z.2) (X ×ˢ P)
+def Bukh.realVec : {d : ℕ} → Bukh.Grid d → Fin d → ℝ :=
+fun {d} x i => ↑(x i)
+def Bukh.totalSize : List ℤ → ℕ :=
+fun w => max 1 (∑ i, (w.get i).natAbs)
+def Bukh.ProperCover : {G : Type} → [AddCommGroup G] → Finset G → ℝ → ℝ → ℝ → Prop :=
+fun {G} [AddCommGroup G] A R T E =>
+  ∃ r Q φ X H U,
+    IsCompact Q.region ∧
+      0 ∈ interior Q.region ∧
+        (∀ (h : G), h ∈ H ↔ h ∈ U) ∧
+          Bukh.Covers A X (Bukh.plus (Q.image φ) H) ∧
+            Set.InjOn (fun z => φ z.1 + z.2) ↑(Q.points ×ˢ H) ∧
+              (Bukh.plus (Q.image φ) H).card = Q.points.card * H.card ∧
+                ↑r ≤ R ∧ ↑X.card ≤ Real.exp T ∧ ↑(Bukh.plus (Q.image φ) H).card ≤ ↑A.card * Real.exp E
+def Bukh.LargeModels : Prop :=
+∀ (G : Type) [inst : AddCommGroup G] (A : Finset G),
+  A.Nonempty →
+    ∀ (d p : ℝ),
+      10 ^ 20 ≤ d →
+        Real.log (Bukh.doubling A) ≤ d →
+          1 ≤ p →
+            p ≤ Real.log (2 * d) →
+              ∃ r B φ X H U,
+                (∀ (x : G), x ∈ H ↔ x ∈ U) ∧
+                  Bukh.Covers A (Bukh.plus X (B.image φ)) H ∧
+                    ↑X.card ≤ Real.exp (10 ^ 7 * d * p) ∧
+                      2 ^ r ≤ Real.exp (10 ^ 7 * d) ∧
+                        ↑(B.image φ).card * ↑H.card ≤
+                          ↑A.card * Real.exp (10 ^ 7 * d * p * Real.exp (Real.log (2 * d) / (8 * p)))
+Bukh.Weak.weak_PFR_int.{u_2} {G : Type u_2} [AddCommGroup G] [Module.Free ℤ G] [Module.Finite ℤ G] {A : Set G}
+  [A_fin : Finite ↑A] (hnA : A.Nonempty) {K : ℝ} (hA : ↑(Nat.card ↑(A - A)) ≤ K * ↑(Nat.card ↑A)) :
+  ∃ A' ⊆ A, ↑(Nat.card ↑A') ≥ K ^ (-17) * ↑(Nat.card ↑A) ∧ ↑(AffineSpace.finrank ℤ A') ≤ 40 / Real.log 2 * Real.log K
+Bukh.Entropy.horizon_law {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) {d p : ℝ} (hd : 10 ^ 20 ≤ d)
+  (hK : Real.log (Bukh.doubling A) ≤ d) (hp : 1 ≤ p) (hu : p ≤ Real.log (2 * d)) :
+  ∃ P l m,
+    P.raw.supp ⊆ A ∧
+      Real.log ↑A.card - P.H ≤ 10000 * d * p ∧
+        Projections.Dilate.self P ≤ 2 * d ∧
+          (P.cv P).H - P.H ≤ 3 * d ∧
+            ((P.rep l).cv P).H - (P.rep l).H ≤ 1 / 1000000 ∧
+              ((P.rep (l * m)).cv (Projections.Dilate.Dist.uniform A hA)).H ≤
+                  Real.log ↑A.card + 20000 * d * p * Real.exp (Real.log (2 * d) / (8 * p)) ∧
+                20000 * d * p * Real.exp (Real.log (2 * d) / (8 * p)) + 1 ≤ ↑m / 2
+Bukh.Entropy.overlap {G : Type} [AddCommGroup G] (P W : Projections.Dilate.Dist G)
+  (h : (W.cv P).H - W.H ≤ 1 / 1000000) :
+  ∃ S ⊆ P.raw.supp,
+    9 / 10 ≤ ∑ x ∈ S, P.raw.w x ∧
+      ∀ x ∈ S,
+        ∀ y ∈ S,
+          ∀ (f : G → ℂ),
+            (∀ (z : G), ‖f z‖ ≤ 1) →
+              ‖(Projections.Dilate.Gibbs.ceval W fun z => f (z + x)) -
+                    Projections.Dilate.Gibbs.ceval W fun z => f (z + y)‖ ≤
+                1 / 32
+Bukh.Entropy.flat {G : Type} [AddCommGroup G] (P : Projections.Dilate.Dist G) {d : ℝ} (hd : 1 ≤ d)
+  (hm : Projections.Dilate.self P ≤ 2 * d) (hp : (P.cv P).H - P.H ≤ 3 * d) (S : Finset G)
+  (hS : 9 / 10 ≤ ∑ x ∈ S, P.raw.w x) :
+  ∃ B,
+    B.Nonempty ∧ B ⊆ S ∧ Real.exp (P.H - 10000 * d) ≤ ↑B.card ∧ ↑(Bukh.plus B B).card ≤ ↑B.card * Real.exp (10000 * d)
+Bukh.Fourier.local_parseval {G T : Type} [AddCommGroup G] [AddCommGroup T] (B : Projections.Dilate.Gibbs.Pairing G T)
+  (μ : Projections.Dilate.Dist T) (P : Projections.Dilate.Dist G)
+  (h :
+    ∀ x ∈ (Projections.Dilate.Gibbs.diff P).raw.supp, x ≠ 0 → (Projections.Dilate.Gibbs.ceval μ fun t => B.χ t x) = 0) :
+  μ.ev (B.spec P) = Projections.Dilate.Gibbs.collision P
+Bukh.Fourier.spectrum_count {G T : Type} [AddCommGroup G] [AddCommGroup T] (B : Projections.Dilate.Gibbs.Pairing G T)
+  (hv : Bukh.Fourier.FiniteValues B) (P : Projections.Dilate.Dist G) (l m : ℕ) (A E : Finset G) (ha : A.Nonempty)
+  (he : E.Nonempty) {c : ℝ} (hc : ((P.rep (l * m)).cv (Projections.Dilate.Dist.uniform A ha)).H ≤ Real.log ↑A.card + c)
+  (hm : c + 1 ≤ ↑m / 2)
+  (hs : ∀ (t : T), 1 / 2 ≤ B.spec (P.rep l) t → 1 / 4 ≤ B.spec (Projections.Dilate.Dist.uniform E he) t) :
+  ↑E.card ≤ 8 * ↑A.card * Real.exp c
+Bukh.Fourier.outer_bound {G : Type} [AddCommGroup G] (P : Projections.Dilate.Dist G) (l m : ℕ) (A : Finset G)
+  (ha : A.Nonempty) {c : ℝ} (hc : ((P.rep (l * m)).cv (Projections.Dilate.Dist.uniform A ha)).H ≤ Real.log ↑A.card + c)
+  (hm : c + 1 ≤ ↑m / 2) : ∃ D, (∀ x ∈ Bukh.Fourier.outer (P.rep l), x ∈ D) ∧ ↑D.card ≤ 8 * ↑A.card * Real.exp c
+Bukh.Fourier.phase_closeness {G : Type} [AddCommGroup G] (P W : Projections.Dilate.Dist G)
+  (h : (W.cv P).H - W.H ≤ 1 / 1000000) :
+  ∃ S ⊆ P.raw.supp,
+    9 / 10 ≤ ∑ x ∈ S, P.raw.w x ∧
+      ∀ x ∈ S, ∀ y ∈ S, ∀ (i : Bukh.Fourier.Gamma W), ∃ t, |t| ≤ 1 / 64 ∧ ↑t = (Bukh.Fourier.phases W) (x - y) i
+Bukh.lift_phases {G ι : Type} [AddCommGroup G] (ψ : G →+ ι → Bukh.Fourier.Turn) (B : Finset G) (hb : B.Nonempty)
+  (h : ∀ x ∈ B, ∀ y ∈ B, ∀ (i : ι), ∃ t, |t| ≤ 1 / 64 ∧ ↑t = ψ (x - y) i) :
+  ∃ w,
+    (∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, ∀ t ∈ B, x + y = z + t → w x + w y = w z + w t) ∧
+      ∀ x ∈ B, ∀ y ∈ B, (∀ (i : ι), |(w x - w y) i| ≤ 1 / 32) ∧ ∀ (i : ι), ↑((w x - w y) i) = ψ (x - y) i
+Bukh.heavy_fibres {G V : Type} [AddCommGroup G] [AddCommGroup V] (B : Finset G) (hB : B.Nonempty) {d : ℝ}
+  (hK : ↑(Bukh.plus B B).card ≤ ↑B.card * Real.exp d) (hd : 1 ≤ d) (w : G → V)
+  (hw : ∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, ∀ t ∈ B, x + y = z + t → w x + w y = w z + w t) :
+  ∃ F,
+    F.Nonempty ∧
+      F ⊆ Finset.image w B ∧
+        ↑(F - F).card ≤ Real.exp (10 * d) * ↑F.card ∧
+          ∀ E ⊆ F,
+            ∀ (a : ℝ), Real.exp (-a) * ↑F.card ≤ ↑E.card → ↑B.card * Real.exp (-(a + 10 * d)) ≤ ↑{x ∈ B | w x ∈ E}.card
+Bukh.weak_lift {ι : Type} (F : Finset (ι → ℝ)) (hne : F.Nonempty) {d : ℝ} (hd : 0 ≤ d)
+  (hF : ↑(F - F).card ≤ Real.exp d * ↑F.card) :
+  ∃ E L,
+    Module.Finite ℤ ↥L ∧
+      E ⊆ F ∧ Real.exp (-(17 * d)) * ↑F.card ≤ ↑E.card ∧ ↑(Module.finrank ℤ ↥L) ≤ 80 * d ∧ ∀ x ∈ E, ∀ y ∈ E, x - y ∈ L
+Bukh.lift_rank {ι G : Type} [AddCommGroup G] (B : Finset G) (hb : B.Nonempty) {d : ℝ} (hd : 1 ≤ d)
+  (hdbl : ↑(Bukh.plus B B).card ≤ ↑B.card * Real.exp (10000 * d)) (w : G → ι → ℝ)
+  (hw : ∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, ∀ t ∈ B, x + y = z + t → w x + w y = w z + w t) :
+  ∃ B' L,
+    Module.Finite ℤ ↥L ∧
+      B' ⊆ B ∧
+        ↑B.card * Real.exp (-(1800000 * d)) ≤ ↑B'.card ∧
+          ↑(Module.finrank ℤ ↥L) ≤ 8000000 * d ∧ ∀ x ∈ B', ∀ y ∈ B', w x - w y ∈ L
+Bukh.body_lift {G ι : Type} [AddCommGroup G] (ψ : G →+ ι → AddCircle 1) (D B : Finset G) (L : AddSubgroup (ι → ℝ))
+  [Module.Finite ℤ ↥L] (hD : ∀ (x : G), (∃ v, (∀ (i : ι), |v i| ≤ 1 / 8) ∧ ∀ (i : ι), ↑(v i) = ψ x i) → x ∈ D)
+  (hB : ∀ x ∈ B, ∀ y ∈ B, ∃ v ∈ L, (∀ (i : ι), |v i| ≤ 1 / 32) ∧ ∀ (i : ι), ↑(v i) = ψ (x - y) i) :
+  ∃ r Q φ H,
+    r ≤ Module.finrank ℤ ↥L ∧
+      IsCompact Q.region ∧
+        0 ∈ interior Q.region ∧
+          (∀ (h : G), h ∈ H ↔ h ∈ ψ.ker) ∧
+            (∀ x ∈ B, ∀ y ∈ B, x - y ∈ Bukh.plus (Q.image φ) H) ∧
+              Bukh.plus (Q.image φ) H ⊆ D ∧
+                Set.InjOn (fun p => φ p.1 + p.2) ↑(Q.points ×ˢ H) ∧
+                  (Bukh.plus (Q.image φ) H).card = Q.points.card * H.card
+Bukh.phase_set {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {d p : ℝ} (hd : 10 ^ 20 ≤ d)
+  (hK : Real.log (Bukh.doubling A) ≤ d) (hp : 1 ≤ p) (hu : p ≤ Real.log (2 * d)) :
+  ∃ I ψ D B L,
+    Module.Finite ℤ ↥L ∧
+      B ⊆ A ∧
+        ↑A.card * Real.exp (-(1820000 * d * p)) ≤ ↑B.card ∧
+          ↑(Module.finrank ℤ ↥L) ≤ 8000000 * d ∧
+            ↑D.card ≤ 8 * ↑A.card * Real.exp (20000 * d * p * Real.exp (Real.log (2 * d) / (8 * p))) ∧
+              (∀ (x : G), (∃ v, (∀ (i : I), |v i| ≤ 1 / 8) ∧ ∀ (i : I), ↑(v i) = ψ x i) → x ∈ D) ∧
+                ∀ x ∈ B, ∀ y ∈ B, ∃ v ∈ L, (∀ (i : I), |v i| ≤ 1 / 32) ∧ ∀ (i : I), ↑(v i) = ψ (x - y) i
+Bukh.construct_cover {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {d p : ℝ} (hd : 10 ^ 20 ≤ d)
+  (hK : Real.log (Bukh.doubling A) ≤ d) (hp : 1 ≤ p) (hu : p ≤ Real.log (2 * d)) :
+  Bukh.ProperCover A (10 ^ 7 * d) (10 ^ 7 * d * p) (10 ^ 7 * d * p * Real.exp (Real.log (2 * d) / (8 * p)))
+Bukh.cover {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {K p : ℝ} (hK : Bukh.doubling A ≤ K)
+  (hd : 10 ^ 20 ≤ Real.log (3 * K)) (hp : 1 ≤ p) (hu : p ≤ Real.log (2 * Real.log (3 * K))) :
+  Bukh.ProperCover A (10 ^ 7 * Real.log (3 * K)) (10 ^ 7 * Real.log (3 * K) * p)
+    (10 ^ 7 * Real.log (3 * K) * p * Real.exp (Real.log (2 * Real.log (3 * K)) / (8 * p)))
+Bukh.starting_cover {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {K : ℝ} (hk : 2 ≤ K)
+  (hK : Bukh.doubling A ≤ K) :
+  have κ := Real.log K / Real.log 2;
+  ∃ r B φ H,
+    ∃ (hf : H.carrier.Finite),
+      ∃ T,
+        (∀ x ∈ A, ∃ t ∈ T, ∃ y ∈ H, ∃ z ∈ B.points, x = t + (y + φ z)) ∧
+          (∀ y ∈ H, ∀ y' ∈ H, ∀ z ∈ B.points, ∀ z' ∈ B.points, y + φ z = y' + φ z' → y = y' ∧ z = z') ∧
+            ↑r ≤ 10 ^ 32 * κ ∧
+              Real.log ↑T.card ≤ 10 ^ 32 * (κ * Real.log (2 + κ)) ∧
+                Real.log (↑hf.toFinset.card * ↑B.points.card) - Real.log ↑A.card ≤ 10 ^ 32 * (κ * Real.log (2 + κ))
+Bukh.small_subgroup {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) (h : Bukh.doubling A < 3 / 2) :
+  ∃ U H, (∀ (x : G), x ∈ H ↔ x ∈ U) ∧ H.card = (Bukh.plus A A).card ∧ ∀ a ∈ A, Bukh.Covers A {a} H
+Bukh.small_coset {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) (h : Bukh.doubling A < 3 / 2) :
+  Bukh.CosetModel A 0 0 1
+Bukh.normalize (h : Bukh.LargeModels) : Bukh.coverTradeoff (10 ^ 60)
+Bukh.large_models : Bukh.LargeModels
+Bukh.cover_tradeoff : Bukh.coverTradeoff (10 ^ 60)
+Bukh.count_total {d : ℕ} {G : Type} [AddCommGroup G] {A X H : Finset G} {B : Bukh.Body d} {φ : Bukh.Grid d →+ G}
+  (U : AddSubgroup G) (hu : ∀ (x : G), x ∈ H ↔ x ∈ U) (h : Bukh.Covers A X (Bukh.plus H (B.image φ))) (w : List ℤ) :
+  (Projections.Dilate.Many.sumset w A).card ≤
+    X.card ^ w.length * (2 * Bukh.totalSize w) ^ d * (Bukh.plus H (B.image φ)).card
+Bukh.bit_height {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {b : ℝ} (hb : 0 ≤ b) {w : List ℤ}
+  (hw : ∀ a ∈ w, |↑a| ≤ 2 ^ b) (hk : 0 < w.length) :
+  Bukh.atExponent A w
+    (4 * 10 ^ 60 * (b + ↑w.length * (1 + Real.log (Real.log (3 * Bukh.doubling A)) / Real.log (2 * ↑w.length))))
+Bukh.balanced {G : Type} [AddCommGroup G] {A : Finset G} (ha : A.Nonempty) {w : List ℤ} (hw : Bukh.admissible w)
+  (hk : 0 < w.length) : Bukh.atExponent A w (6 * 10 ^ 60 * Bukh.price (Bukh.doubling A) ↑w.length * ↑w.length)
+Bukh.fixed_range {G : Type} [AddCommGroup G] {B : ℝ} (hB : 0 ≤ B) {A : Finset G} (ha : A.Nonempty) {w : List ℤ}
+  (hw : Bukh.admissible w) (h : Real.log (Bukh.doubling A) ≤ ↑w.length ^ B) :
+  Bukh.atExponent A w (6 * 10 ^ 60 * (1 + B) * ↑w.length)
+'Bukh.Weak.weak_PFR_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Entropy.horizon_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Entropy.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Entropy.flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Fourier.local_parseval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Fourier.spectrum_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Fourier.outer_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.Fourier.phase_closeness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.lift_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.heavy_fibres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.weak_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.lift_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.body_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.phase_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.construct_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.starting_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.small_subgroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.small_coset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.large_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.cover_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.count_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.bit_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bukh.fixed_range' depends on axioms: [propext, Classical.choice, Quot.sound]

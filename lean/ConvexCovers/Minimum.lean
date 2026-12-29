@@ -1,4 +1,4 @@
-import Research.Growth
+import ConvexCovers.Growth
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 noncomputable section

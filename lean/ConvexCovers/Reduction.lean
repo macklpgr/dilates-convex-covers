@@ -1,4 +1,4 @@
-import Research.Counting
+import ConvexCovers.Counting
 
 /-! Image-size covering hypotheses and their implication for Question 14. -/
 noncomputable section

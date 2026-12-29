@@ -1,4 +1,4 @@
-import Research.Reduction
+import ConvexCovers.Reduction
 
 /-! A sufficient single-scale entropy condition for Question 14. -/
 noncomputable section

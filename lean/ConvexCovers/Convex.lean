@@ -1,4 +1,4 @@
-import Research.Question
+import ConvexCovers.Question
 import Mathlib.Analysis.Convex.Combination
 
 /-! A covering estimate using only the cardinality of the image. -/
