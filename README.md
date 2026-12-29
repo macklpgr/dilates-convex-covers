@@ -1,5 +1,7 @@
 # Sums of dilates and the cost of convex covers
 
+[Hexagon 2612.10513](https://hexagonmath.org/2612.10513) · [interactive page](https://onlytheorems.com/paper/dilates-convex-covers)
+
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Finite checks](check/check.py) · [Lean statements](lean/Audit.lean)
 
 Let $A$ be a finite nonempty set in an abelian group and write $K=|A+A|/|A|$. Choose $k$ elements of $A$ independently, multiply each by an integer of magnitude at most $2^k$ and add the results. How many different answers can there be?
