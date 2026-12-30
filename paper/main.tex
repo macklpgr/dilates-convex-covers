@@ -42,7 +42,7 @@ linkcolor=coal,citecolor=coal,urlcolor=coal}
 {\fontsize{23}{27}\selectfont Sums of dilates and the cost\\of convex covers\par}
 \vspace{4mm}
 Mack Grenfell\\[1mm]
-28 December 2026
+28 December 2026, revised 29 December 2026
 \end{center}
 
 \begin{abstract}\noindent
@@ -1102,21 +1102,142 @@ asymptotic condition also characterizes the cover. For Question~14
 Proposition~\ref{prop:one-scale} requires just one increment in the
 original group, with no lattice or projection condition.
 
+\section{The finite argument checked in Lean}\label{sec:formal}
+Here are the changes to the proof of Theorem~\ref{thm:cover} that let us
+work with finite sums and integer coordinates throughout. They give
+$d_0=10^{20}$ and the common multiplier $10^7$ in the three bounds.
+The constants are chosen for slack.
+The code uses $D(X,-Y)$ as its distance.
+The entropy comparison $D(X,Y)\le 2D(X,-Y)$ from the proof library
+of \cite{sharp}, followed by the triangle inequality through $Y$, gives
+$D(X,-X)\le3D(X,-Y)$. This allows $6$ in place of $12$ in the
+recurrence of Section~\ref{sec:cover}.
+
+\subsection{A fixed spectrum and a finite average}
+Use $a=1/(10000p)$ in the same minimization and take
+$j=\lceil10u\rceil$, $\ell=2^j$, $N=\ell^2$. Put
+$W=S_\ell X$ and $c=2\cdot10^4dp\,e^{u/(8p)}$.
+Since $12aj\le u/(8p)$ and $\ell\ge d^4$, the growth bound and
+diminishing increments give
+\[
+ \log |A|-hX\le 10^4dp,\qquad
+ h(W+X)-hW\le10^{-6},\qquad
+ h(S_NX+U_A)\le \log |A|+c.
+\]
+In particular $c+1\le\ell/2$. To check the numerical slack one can use
+$p\le u\le 2d$ and $e^{u/(8p)}\le 2d$.
+
+Take the characters to be homomorphisms to $\mathbb Q/\Z$,
+viewed on the unit circle. They separate points by the character
+module theorem in Mathlib. Fix
+$\Gamma=\{\gamma:|\widehat W(\gamma)|^2\ge 1/2\}$.
+For each $x$ in the support of $X$, compare the law of $W+x$ to
+that of $W+X$. The squared $\ell^1$ distance is at most four times
+the relative entropy, by applying $-\log t\ge 2(1-\sqrt t)$ and
+Cauchy--Schwarz to the square roots of the masses. The mean relative
+entropy is the entropy increment above. Hence on a set $S$ of
+$X$-mass at least $9/10$ the distance is at most $1/64$. For
+$x,y\in S$ and $\gamma\in\Gamma$ this gives
+$|\widehat W(\gamma)|\,|\gamma(x)-\gamma(y)|\le1/32$.
+The chord bound puts $S-S$ in $B_{1/64}$.
+
+For any finite list of finitely supported laws there is a finitely supported probability
+measure $\nu$ on the rational characters for which Parseval holds
+for every law on the list. For each nonzero difference $z$ of two
+support points of the same law, choose a character detecting $z$.
+If its value at $z$ has order $m$, average its first $m$ powers
+starting at the identity. The average at $z$ is zero. Multiply
+independent characters from all these averages. The resulting law
+$\nu$ retains every required zero, so expanding a square gives
+$\mathbb E_\nu|\widehat Z|^2=\sum_x p_Z(x)^2$ for each listed $Z$.
+
+For finite nonempty $E\subset B_{1/8}$ use this construction for
+$Z=S_NX+U_A$, $U_A$ and $U_E$. On $\Gamma$ the real part of
+$\widehat{U_E}$ is at least $1/2$. Off $\Gamma$,
+$|\widehat X|^{2N}\le 2^{-\ell}\le e^{-\ell/2}$. Thus
+\[
+ \frac{e^{-c}}{|A|}\le\mathbb E_\nu|\widehat Z|^2
+ \le 4\mathbb E_\nu|\widehat{U_E}|^2+
+ e^{-\ell/2}\mathbb E_\nu|\widehat{U_A}|^2
+ \le\frac4{|E|}+\frac{e^{-c}}{2|A|}.
+\]
+The spectrum is independent of $E$. This proves $|B_{1/8}|\le 8|A|e^c$.
+
+\subsection{A single mass bound for every sum}
+Let $q,q_+,q_-$ be the mass functions of $X,X+Y,X-Y$, with $Y$ an
+independent copy, and $h=hX$. For $q(x)>0$ put
+\[
+ c_\pm(x)=\mathbb E_Y[-\log q_\pm(x\pm Y)],\qquad
+ R(x)=\mathbb E_Y[q_+(x+Y)/q(x)] .
+\]
+Both $c_\pm(x)\ge h$ by Gibbs' inequality, and
+$c_+(x)+\log q(x)+R(x)\ge0$ by $\log t\le t-1$.
+The sum of the three nonnegative quantities
+$c_+-h,c_--h,c_++\log q+R$ has expectation at most $9d$.
+Indeed the two entropy increments are at most $3d,2d$, and
+$\mathbb E R(X)\le1$ by summing over $x$ first.
+
+Retain $x\in S$ where this sum is at most $100d$. The resulting
+set $B$ has mass at least $1/2$, with $q(x)\le e^{100d-h}$ on $B$.
+For $x,z\in B$ the pairs $(x+y,z-y)$ give distinct representations.
+Gibbs' inequality with weights $q_+(x+y)q_-(z-y)$ gives
+\[
+ (q_+*q_-)(x+z)\ \ge\
+ \sum_y q_+(x+y)q_-(z-y)\ \ge\
+ \exp(h-c_+(x)-c_-(z))\ \ge\ e^{-h-200d}.
+\]
+Summing this last bound once per distinct sum proves~\eqref{eq:flat}.
+In particular we can use $10^4d$ for each error in~\eqref{eq:flat}.
+
+\subsection{An integer basis and finitely many slabs}
+Keep the heavy fibres from Section~\ref{sec:cover}. Ruzsa's triangle
+inequality gives $|F_0-F_0|\le |F_0+F_0|^2/|F_0|\le e^{10^5d}|F_0|$.
+The Lean version of weak PFR \cite{pfrlean} applied in the integer span
+of $F_0$ retains a fraction at least $e^{-17\cdot10^5d}$. It bounds the
+\emph{integer rank} of the span of the retained differences by
+$(40/\log2)10^5d\le 8\cdot10^6d$. Pulling back these fibres gives
+$|B'|\ge |A|e^{-1820000dp}$.
+
+Write $\psi$ for the phase map. In the free group of lifted
+differences take the subgroup reducing into $\psi(G)$ and choose an
+integer basis. Lift the reduced basis vectors to $G$. In basis
+coordinates take a closed symmetric cube large enough to contain
+the parameters for all differences in $B'-B'$ and a neighbourhood of
+zero. Each phase coordinate extends to a real linear form on this cube.
+For each integer point violating a phase bound $1/8$, choose one
+violated bound and intersect the cube with its closed symmetric slab.
+Only finitely many cuts are needed. The resulting convex body contains
+zero in its interior, and every lattice point satisfies all the bounds.
+
+Two retained parameters reducing to the same phases agree in every
+real phase coordinate, since their differences are integers of magnitude
+at most $1/4$. Integer independence of the basis gives equality of
+the parameters. Adding $\ker\psi$ therefore gives a proper progression,
+contained in $B_{1/8}$ and containing $B'-B'$. This avoids a separate
+argument for discreteness of the lifted group.
+
+Ruzsa covering now gives $\log|T|\le d+1820000dp$ and the volume
+bound gives $\log(|P|/|A|)\le c+\log8$. Both and the rank bound fit
+the stated multiplier. In particular, at $p=u$ the two logarithmic
+costs are $O(du)$. The declaration \texttt{Bukh.starting\_cover}
+makes this choice for every upper bound $K\ge2$, enlarging the scale
+to $10^{20}\log_2 K$ to include the bounded range.
+
 \section*{Contributions and use of AI}
 Mack Grenfell directed the work. GPT-6.3 Astra (Codex) found the
-arguments, drafted and wrote the paper and prepared the checks.
-Claude Opus independently rederived the proof of Theorem~\ref{thm:cover}
-and ran small tests. That was the only independent AI review outside
-the project. No person has checked the proofs. The paper has not been
-peer reviewed.
+arguments, wrote the original paper and prepared the checks.
+Claude Opus independently rederived Theorem~\ref{thm:cover} and ran
+small tests. Codex developed the finite proof and completed the Lean
+formalization of Theorem~\ref{thm:dilates}, Corollary~\ref{cor:range},
+Lemma~\ref{lem:count} and Theorem~\ref{thm:cover} for this revision.
+Separate Codex sessions checked the proof steps and their interfaces.
+No person has checked the proofs. The paper has not been peer reviewed.
 
-Lean checks the entropy growth estimate, the counting and
-balanced-range deductions given a cover, and
-Proposition~\ref{prop:one-scale}. The covering theorem itself,
-the phase obstruction and the lattice-slice equivalence, including
-the heat kernel construction, have only written proofs here.
-The accompanying Python checks test finite instances of counting,
-digit identities and entropy inequalities.
+Lean also checks Proposition~\ref{prop:one-scale}. The hypothesis for
+the unrestricted bound remains open. The properization in
+Proposition~\ref{prop:sr-slab}, the phase obstruction and the
+lattice-slice equivalence have written proofs only. Python tests finite
+instances of counting, digit identities and entropy inequalities.
 \par\smallskip\noindent\url{https://github.com/macklpgr/dilates-convex-covers}
 
 \clearpage
@@ -1148,5 +1269,10 @@ and \href{https://github.com/david-vostrak/exact-mathematics-and-physics/tree/ma
 \bibitem{sharp} M. Grenfell, \emph{Sharp leading exponents for sums of dilates},
 \href{https://hexagonmath.org/2612.10376}{hexagon:2612.10376}.
 \url{https://github.com/macklpgr/sums-of-dilates}.
+\bibitem{pfrlean} PFR contributors, \emph{Formalization of the Polynomial
+Freiman--Ruzsa Conjecture of Marton}, Lean release
+\href{https://github.com/teorth/pfr/tree/7d6404b79b11b1a89dd1b6f997a10b14c208c4ed}{v4.33.0},
+module \texttt{PFR.WeakPFR}. The accompanying code makes the measure
+arguments explicit in this module.
 \end{thebibliography}
 \end{document}
